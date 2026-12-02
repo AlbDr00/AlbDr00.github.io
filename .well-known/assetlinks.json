@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.buxhetiim.app",
+        "sha256_cert_fingerprints": ["DC:B6:61:0B:3F:D6:BD:83:B8:67:FB:C8:81:F5:57:B0:95:0D:F9:9C:61:81:37:ED:93:22:B5:F9:CD:FA:5D:27"]
+      }
+    }]
