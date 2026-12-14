@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.buxhetiim.app",
-        "sha256_cert_fingerprints": ["DC:B6:61:0B:3F:D6:BD:83:B8:67:FB:C8:81:F5:57:B0:95:0D:F9:9C:61:81:37:ED:93:22:B5:F9:CD:FA:5D:27"]
+        "sha256_cert_fingerprints": ["7C:59:E5:86:37:41:B9:AD:89:F4:02:DF:BB:F1:7D:87:97:29:BC:76:11:7D:6F:CD:9D:09:5F:EC:CD:7F:9C:3D"]
       }
     }]
