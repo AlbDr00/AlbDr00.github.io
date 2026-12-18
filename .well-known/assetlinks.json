@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.buxhetiim.app",
-        "sha256_cert_fingerprints": ["7C:59:E5:86:37:41:B9:AD:89:F4:02:DF:BB:F1:7D:87:97:29:BC:76:11:7D:6F:CD:9D:09:5F:EC:CD:7F:9C:3D"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.buxhetiim.app",
+    "sha256_cert_fingerprints": [
+      "3E:90:3E:31:F2:01:5D:94:F6:59:09:60:15:B5:70:87:B3:D7:7B:D7:8E:A7:46:AE:C2:11:CB:32:74:28:9E:B8",
+      "7C:59:E5:86:37:41:B9:AD:89:F4:02:DF:BB:F1:7D:87:97:29:BC:76:11:7D:6F:CD:9D:09:5F:EC:CD:7F:9C:3D"
+    ]
+  }
+}]
