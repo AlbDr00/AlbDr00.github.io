@@ -365,7 +365,7 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 .drift{animation:drift 40s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
 .flow{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}
 .fwave{animation:fwave 2.4s ease-in-out infinite;transform-box:view-box}@keyframes fwave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(3deg) scaleX(.96)}}
-.birds path{animation:bird 26s linear infinite}.birds .bd2{animation-duration:31s;animation-delay:-6s}@keyframes bird{from{translate:-40px 0}to{translate:120vw -14px}}
+.birds path{animation:bird 26s linear infinite}.birds .bd2{animation-duration:31s;animation-delay:-6s}@keyframes bird{from{translate:-40px 0}to{translate:calc(var(--fw,400px) + 60px) -14px}}
 .bfly{transform:translate(var(--x),var(--y));animation:bfly 7s ease-in-out infinite}.bf1{animation-duration:9s;animation-delay:-3s}.bf2{animation-duration:8s;animation-delay:-5s}
 .bfly ellipse{transform-box:fill-box;transform-origin:center;animation:flap .25s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleX(.3)}}
 @keyframes bfly{0%,100%{transform:translate(var(--x),var(--y))}25%{transform:translate(calc(var(--x) + 18px),calc(var(--y) - 14px))}50%{transform:translate(calc(var(--x) + 30px),calc(var(--y) - 4px))}75%{transform:translate(calc(var(--x) + 10px),calc(var(--y) - 18px))}}
@@ -373,6 +373,19 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 @keyframes leaf{0%{transform:translate(var(--x),90px) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(calc(var(--x) + 26px),165px) rotate(200deg)}100%{transform:translate(calc(var(--x) + 8px),240px) rotate(420deg);opacity:.2}}
 .ffly{animation:ffly 2.4s ease-in-out infinite alternate}@keyframes ffly{from{opacity:.15}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.drift,.flow,.fwave,.birds path,.bfly,.bfly ellipse,.leaf,.ffly{animation:none}}
+.car{animation:carR 16s linear infinite}.c2{animation:carL 21s linear infinite;animation-delay:-8s}.c3{animation-duration:27s;animation-delay:-14s}
+.c2>g{transform:scaleX(-1)}
+@keyframes carR{from{transform:translate(-40px,var(--y))}to{transform:translate(calc(var(--fw,400px) + 40px),var(--y))}}
+@keyframes carL{from{transform:translate(calc(var(--fw,400px) + 40px),var(--y))}to{transform:translate(-40px,var(--y))}}
+.walk{animation:walkR 60s linear infinite}.w2{animation:walkL 75s linear infinite;animation-delay:-30s}.w2>g{transform:scaleX(-1)}
+@keyframes walkR{from{transform:translate(-20px,var(--y))}to{transform:translate(calc(var(--fw,400px) + 20px),var(--y))}}
+@keyframes walkL{from{transform:translate(calc(var(--fw,400px) + 20px),var(--y))}to{transform:translate(-20px,var(--y))}}
+.walk .lg1,.walk .lg2{transform-box:fill-box;transform-origin:top center;animation:step .5s ease-in-out infinite alternate}.walk .lg2{animation-direction:alternate-reverse}@keyframes step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.car,.walk,.walk .lg1,.walk .lg2{animation:none}}
+.ptap{cursor:pointer;transform-box:view-box}.ptap.pop{animation:ppop .35s ease-in forwards}.ptap.fall{animation:pfall 1s cubic-bezier(.3,.1,.4,1) both}
+@keyframes ppop{0%{transform:scale(1);opacity:1}40%{transform:scale(1.15,.85)}100%{transform:scale(.1);opacity:0}}
+@keyframes pfall{0%{transform:translateY(-240px);opacity:1}62%{transform:translateY(0) scale(1.12,.86)}78%{transform:translateY(-12px) scale(.95,1.06)}100%{transform:translateY(0) scale(1)}}
+.spl{animation:spl .8s ease-out forwards}@keyframes spl{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 30px));opacity:0}}
 </style>
 
 <div id="app"></div>
@@ -720,9 +733,27 @@ const pikaWx = (x, y, s, w) => {
   if (bed && !YAWNED) { YAWNED = true; pk = '<g class="pyawn">' + pikaG(x, y, s, {sleep:true}) + '<ellipse cx="' + x + '" cy="' + (y + 74 * s) + '" rx="' + 14 * s + '" ry="' + 20 * s + '" fill="#1F2A44"/><ellipse cx="' + x + '" cy="' + (y + 82 * s) + '" rx="' + 8 * s + '" ry="' + 7 * s + '" fill="#F49AB0"/></g><g class="pzz">' + pikaG(x, y, s, {sleep:true}) + zz + '</g>'; }
   else pk = bed ? pikaG(x, y, s, {sleep:true}) + zz : pikaG(x, y, s);
   const mode = bed ? 'pk-sleep' : w.k === 'snow' ? 'pk-cold' : (w.k === 'rain' || w.k === 'storm') ? 'pk-rain' : hot ? 'pk-hot' : 'pk-idle';
-  return '<g class="pka ' + mode + '" style="transform-origin:' + x + 'px ' + (y + 120 * s) + 'px">' + back + pk + front + '</g>';
+  return '<g class="ptap" data-x="' + x + '" data-y="' + y + '" data-s="' + s + '" style="transform-origin:' + x + 'px ' + (y + 110 * s) + 'px"><circle cx="' + x + '" cy="' + (y + 10 * s) + '" r="' + 110 * s + '" fill="transparent"/><g class="pka ' + mode + '" style="transform-origin:' + x + 'px ' + (y + 120 * s) + 'px">' + back + pk + front + '</g></g>';
 };
 const seasonOf = () => { const m = new Date().getMonth(); return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter'; };
+const carG = (c, nt, bus) => bus
+  ? '<g><rect x="-17" y="-11" width="34" height="11" rx="2.5" fill="' + c + '"/><rect x="-14" y="-9" width="6" height="4" rx="1" fill="#CFE6F7"/><rect x="-6" y="-9" width="6" height="4" rx="1" fill="#CFE6F7"/><rect x="2" y="-9" width="6" height="4" rx="1" fill="#CFE6F7"/><rect x="10" y="-9" width="5" height="4" rx="1" fill="#CFE6F7"/><circle cx="-10" cy="0" r="2.6" fill="#2B2F3A"/><circle cx="10" cy="0" r="2.6" fill="#2B2F3A"/>' + (nt ? '<circle cx="17" cy="-4" r="1.6" fill="#FFE58A"/><path d="M18,-4 l16,-4 v8 Z" fill="#FFE58A" opacity=".35"/>' : '') + '</g>'
+  : '<g><path d="M-11,-3 v-4 q0,-2 2,-2 h3 l3,-4 h7 l3,4 h3 q2,0 2,2 v4 Z" fill="' + c + '"/><path d="M-4.6,-9.4 l2.4,-3 h5 l2.4,3 Z" fill="#CFE6F7"/><circle cx="-6" cy="-2" r="2.4" fill="#2B2F3A"/><circle cx="6" cy="-2" r="2.4" fill="#2B2F3A"/>' + (nt ? '<circle cx="11" cy="-5" r="1.4" fill="#FFE58A"/><path d="M12,-5 l14,-3 v6 Z" fill="#FFE58A" opacity=".35"/>' : '') + '</g>';
+const walkerG = (c, h, kid) => '<g><circle cx="0" cy="' + (-h - 2.6) + '" r="2.6" fill="#F2C9A5"/><rect x="-2.4" y="' + (-h) + '" width="4.8" height="' + h * .55 + '" rx="2" fill="' + c + '"/><path class="lg1" d="M-1,' + (-h * .45) + ' l-1.6,' + h * .45 + '" stroke="#3A4A63" stroke-width="1.6" stroke-linecap="round"/><path class="lg2" d="M1,' + (-h * .45) + ' l1.6,' + h * .45 + '" stroke="#3A4A63" stroke-width="1.6" stroke-linecap="round"/></g>';
+const sheepG = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="-5" rx="7" ry="5" fill="#FFFFFF"/><circle cx="-5" cy="-8" r="3" fill="#FFFFFF"/><circle cx="4" cy="-9" r="3" fill="#FFFFFF"/><ellipse cx="7.5" cy="-6" rx="2.6" ry="2.2" fill="#3A3A4A"/><path d="M-4,-1 v3 M3,-1 v3" stroke="#3A3A4A" stroke-width="1.4"/></g>';
+const bridgeG = (a, b, y, nt, sn) => {
+  const t = (y - a[1]) / (b[1] - a[1]), x = a[0] + (b[0] - a[0]) * t, st = nt ? '#7E8496' : '#C9B79C', dk = nt ? '#5E6476' : '#A8977A';
+  return '<g><path d="M' + (x - 17) + ',' + (y + 4) + ' h34 v6 h-4 q-13,-11 -26,0 h-4 Z" fill="' + st + '"/><path d="M' + (x - 13) + ',' + (y + 10) + ' q13,-11 26,0" fill="none" stroke="' + dk + '" stroke-width="1.2"/>' +
+    '<rect x="' + (x - 17) + '" y="' + (y - 9) + '" width="34" height="2.2" rx="1" fill="' + st + '"/>' + [-15, -7.5, 0, 7.5, 15].map(d => '<rect x="' + (x + d - .9) + '" y="' + (y - 9) + '" width="1.8" height="5.5" fill="' + st + '"/>').join('') +
+    (sn ? '<rect x="' + (x - 17) + '" y="' + (y - 10.5) + '" width="34" height="1.8" rx=".9" fill="#fff"/>' : '') + '</g>';
+};
+const roadG = (w, FW, wide, dx) => {
+  const y = wide ? 207 : 207, nt = !w.day, wet = w.k === 'rain' || w.k === 'storm' || w.k === 'snow';
+  let o = '<rect x="-20" y="' + (y - 4) + '" width="' + (FW + 40) + '" height="8" fill="' + (w.k === 'snow' ? '#D6DEE6' : nt ? '#3A4256' : '#9AA3AE') + '"/><path d="M-20,' + y + ' H' + (FW + 20) + '" stroke="' + (nt ? '#8E96A8' : '#F4F6F8') + '" stroke-width="1" stroke-dasharray="6 6"/>';
+  o += '<g class="car c1" style="--y:' + (y - 1) + 'px">' + carG('#E35D5B', nt) + '</g><g class="car c2" style="--y:' + (y + 3) + 'px">' + carG('#4C7BD9', nt) + '</g><g class="car c3" style="--y:' + (y - 1) + 'px">' + carG('#F2B93B', nt, true) + '</g>';
+  if (w.day && !wet) o += '<g class="walk w1" style="--y:' + (y - 4.5) + 'px">' + walkerG('#9B7EDE', 13) + '<g transform="translate(6 0)">' + walkerG('#FF8F78', 9, true) + '</g></g><g class="walk w2" style="--y:' + (y - 4.5) + 'px">' + walkerG('#3EB489', 12) + '</g>';
+  return o;
+};
 const lifeG = (w, FW, wide, sea) => {
   let o = '';
   const calm = w.k === 'clear' || w.k === 'cloudy';
@@ -731,6 +762,7 @@ const lifeG = (w, FW, wide, sea) => {
   if (sea === 'autumn' && w.k !== 'snow') { const lc = ['#E8954A', '#D9643A', '#F2B45C', '#C9822E'];
     o += Array.from({length:wide ? 14 : 8}, (_, i) => '<path class="leaf lf' + (i % 4) + '" style="--x:' + Math.round((i * 97 + 40) % FW) + 'px;animation-delay:-' + (i * 1.3) % 9 + 's" d="M0,-4 C3,-3 4,1 0,4 C-4,1 -3,-3 0,-4 Z" fill="' + lc[i % 4] + '"/>').join('') +
       Array.from({length:wide ? 18 : 10}, (_, i) => '<ellipse cx="' + Math.round((i * 61 + 15) % FW) + '" cy="' + (220 + (i * 7) % 26) + '" rx="3" ry="1.6" fill="' + lc[i % 4] + '" transform="rotate(' + (i * 37 % 180) + ' ' + Math.round((i * 61 + 15) % FW) + ' ' + (220 + (i * 7) % 26) + ')"/>').join(''); }
+  if (w.day && w.k !== 'snow') o += wide ? sheepG(300, 236, 1) + sheepG(322, 240, .9) + sheepG(760, 232, .9) : sheepG(196, 238, .8) + sheepG(214, 242, .7);
   if (!w.day && sea === 'summer' && calm) o += Array.from({length:6}, (_, i) => '<circle class="ffly" style="animation-delay:-' + i * .7 + 's" cx="' + Math.round((i * 71 + 30) % FW) + '" cy="' + (205 + (i * 9) % 30) + '" r="1.8" fill="#FFF3A0"/>').join('');
   return o;
 };
@@ -777,7 +809,7 @@ const heroScene = (w, wide, VW) => {
   const sky = w.day ? (w.k === 'clear' ? '<circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 34 : 24) + '" fill="#FFE9A8" opacity=".55"/><circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 22 : 15) + '" fill="#FFD25E"/>' : '')
     : '<g transform="translate(' + (L.sx + dx) + ' ' + L.sy + ')"><path d="M6,-18 A18,18 0 1 0 6,18 A14,14 0 1 1 6,-18 Z" fill="#FFF1B8"/></g>' + (w.k === 'clear' ? (wide ? [[420, 30], [470, 70], [520, 22], [690, 90], [790, 20], [380, 95]] : [[230, 14], [345, 70], [395, 96], [210, 56]]).map(([x, y], i) => '<circle cx="' + (x + dx) + '" cy="' + y + '" r="' + (1.2 + i % 2) + '" fill="#FFF7D6"/>').join('') : '');
   const clouds = '<g class="drift">' + L.cls.map(([x, y, s]) => softCloud(x + dx, y, s * (w.k === 'clear' ? 1 : 1.25), P.cl)).join('') + '</g>' + (w.k !== 'clear' ? softCloud(L.pk[0] + dx - 40, L.pk[1] + 10, wide ? .7 : .5, P.cl) : '');
-  return sky + clouds + farR + lj + ber + mead + river + tr + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + newborn +
+  return sky + clouds + farR + lj + ber + mead + river + roadG(w, FW, wide, dx) + bridgeG(s0, s1, 207, nt, snow) + tr + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + newborn +
     '<ellipse cx="' + (L.px + dx) + '" cy="' + (L.py + 24 * L.ps / .22) + '" rx="' + 16 * L.ps / .22 + '" ry="3" fill="#1F2A44" opacity=".12"/>' + pikaWx(L.px + dx, L.py, L.ps, w) +
     lifeG(w, FW, wide, sea) +
     (w.k === 'fog' ? '<rect width="' + FW + '" height="260" fill="#fff" opacity=".4"/>' : '') +
@@ -812,7 +844,7 @@ const heroInner = () => {
   return '<div class="htop"><button class="albumb" data-go="albumi">' + I.star + 'Albumi ' + (S.stickers || 0) + '/' + STK.length + '</button>' +
     (G.kids.length > 1 || (kid && kid.name) ? '<span class="kidb">' + avatar(kid, 34) + '</span>' : '') +
     '<button class="parentb" data-go="prindi">' + I.lock + 'Për prindin</button></div>' +
-    '<div class="hstage"><svg class="sc" viewBox="0 0 ' + VW + ' 250" preserveAspectRatio="xMidYMax meet" style="height:' + Math.round(th) + 'px" aria-hidden="true">' + heroScene(w, wide, VW) + '</svg>' +
+    '<div class="hstage"><svg class="sc" viewBox="0 0 ' + VW + ' 250" preserveAspectRatio="xMidYMax meet" style="height:' + Math.round(th) + 'px;--fw:' + VW + 'px" aria-hidden="true">' + heroScene(w, wide, VW) + '</svg>' +
     (() => { const q = !w.bed || w.day ? rutAsk() : null; if (!q) return ''; const L = wide ? [614, 210] : [300, 206], dx = (VW - base) / 2; return '<button class="pbub" id="pbub" style="left:' + ((L[0] + dx - 14) / VW * 100) + '%;top:' + ((L[1] - 34) / 250 * 100) + '%">' + q + '</button>'; })() +
     '<div class="t"><h1>Pika</h1><p>' + (kid && kid.name ? 'Përshëndetje, ' + esc(kid.name) + '!' : 'Ngjyros, vizato, dëgjo dhe mëso') + '</p>' + (lbl ? '<p class="wxl">' + lbl + '</p>' : '') + '</div></div>';
 };
@@ -3507,6 +3539,17 @@ const routeIn = () => {
   if (p[0] === 'prindi') return parent(p[1]);
   home(); fetchWx(false);
 };
+
+document.addEventListener('click', e => {
+  const g = e.target.closest && e.target.closest('.ptap'); if (!g || g.classList.contains('busy')) return;
+  audio(); const svg = g.ownerSVGElement, x = +g.dataset.x, y = +g.dataset.y, s = +g.dataset.s;
+  g.classList.add('busy', 'pop'); note(84, 0, .2, 'pop'); setTimeout(() => note(79, 0, .12, 'xylo'), 90);
+  const sp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  sp.innerHTML = Array.from({length:12}, (_, i) => { const a = i / 12 * Math.PI * 2, d = 60 + (i % 3) * 18; return '<g class="spl" style="--dx:' + Math.cos(a) * d * s / .26 * .4 + 'px;--dy:' + (Math.sin(a) * d * s / .26 * .4 - 10) + 'px;animation-delay:' + (i % 3) * 20 + 'ms">' + dropG(x, y + 30 * s, .045 + (i % 3) * .012) + '</g>'; }).join('');
+  svg.appendChild(sp);
+  setTimeout(() => { g.classList.remove('pop'); g.classList.add('fall'); note(72, 0, .15, 'xylo'); }, 420);
+  setTimeout(() => { sp.remove(); g.classList.remove('fall', 'busy'); happy(); }, 1500);
+});
 document.addEventListener('click', e => { if (e.target.closest('#pbub')) { audio(); routine(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { audio(); go(b.dataset.go); } });
 addEventListener('hashchange', route);
