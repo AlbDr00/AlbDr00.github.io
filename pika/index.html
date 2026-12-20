@@ -750,6 +750,8 @@ const pikaWx = (x, y, s, w) => {
     if (w.k !== 'snow') front += g('<g transform="rotate(14)"><path d="M-30,-74 L0,-158 L30,-74 Z" fill="#FFD04D"/><path d="M-20,-102 L20,-102 M-12,-126 L12,-126" stroke="#FF6B6B" stroke-width="7"/><path d="M-30,-74 L0,-158 L30,-74" fill="none" stroke="#E0A800" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-160" r="10" fill="#FF6B6B"/></g>');
     if (/Nëntori|Shkurti/.test(fe[2])) front += g('<path d="M66,70 L104,-96" stroke="#8A6A4A" stroke-width="7" stroke-linecap="round"/>' + '<g transform="translate(104 -98) rotate(-8)">' + (/Shkurti/.test(fe[2]) ? flagKS(0, 0, 110) : flagAL(0, 0, 110)) + '</g>');
   }
+  const kd = kidOf(G.cur);
+  if (kd && kd.g === 'vajze') front += g('<g transform="translate(-30 -52) rotate(-24)"><path d="M0,0 C-10,-22 -44,-26 -40,-4 C-38,12 -12,8 0,0 Z" fill="#FF6FA8" stroke="#D94B86" stroke-width="3"/><path d="M0,0 C10,-22 44,-26 40,-4 C38,12 12,8 0,0 Z" fill="#FF6FA8" stroke="#D94B86" stroke-width="3"/><path d="M-4,2 L-14,24 M4,2 L14,24" stroke="#FF6FA8" stroke-width="7" stroke-linecap="round"/><circle r="9" fill="#FF4F93" stroke="#D94B86" stroke-width="3"/><path d="M-30,-8 q8,-6 16,-2 M30,-8 q-8,-6 -16,-2" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/></g>');
   const bed = w.bed && !w.day, zz = '<g class="zzz" font-family="Baloo 2,sans-serif" font-weight="800" fill="#FFF7D6"><text x="' + (x - 95 * s) + '" y="' + (y - 70 * s) + '" font-size="' + 46 * s + '">z</text><text x="' + (x - 135 * s) + '" y="' + (y - 115 * s) + '" font-size="' + 60 * s + '">z</text><text x="' + (x - 185 * s) + '" y="' + (y - 170 * s) + '" font-size="' + 76 * s + '">Z</text></g>';
   let pk;
   if (bed && !YAWNED) { YAWNED = true; pk = '<g class="pyawn">' + pikaG(x, y, s, {sleep:true}) + '<ellipse cx="' + x + '" cy="' + (y + 74 * s) + '" rx="' + 14 * s + '" ry="' + 20 * s + '" fill="#1F2A44"/><ellipse cx="' + x + '" cy="' + (y + 82 * s) + '" rx="' + 8 * s + '" ry="' + 7 * s + '" fill="#F49AB0"/></g><g class="pzz">' + pikaG(x, y, s, {sleep:true}) + zz + '</g>'; }
@@ -783,8 +785,8 @@ const lakeBase = (cx, cy, rx, ry, nt, sn) => '<g><ellipse cx="' + cx + '" cy="' 
   (sn ? '' : '<path class="rip" d="M' + (cx - rx * .4) + ',' + cy + ' h' + rx * .25 + ' M' + (cx + rx * .1) + ',' + (cy + ry * .35) + ' h' + rx * .3 + ' M' + (cx - rx * .1) + ',' + (cy - ry * .4) + ' h' + rx * .2 + '" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/>') +
   [[-.92, .1], [-.85, -.3], [.88, -.25], [.94, .15]].map(([fx, fy]) => '<path d="M' + (cx + rx * fx) + ',' + (cy + ry * fy + 2) + ' l-1,-7 M' + (cx + rx * fx + 2) + ',' + (cy + ry * fy + 2) + ' l1,-9 M' + (cx + rx * fx + 4) + ',' + (cy + ry * fy + 2) + ' l2,-6" stroke="' + (nt ? '#3E7A5C' : '#5A9A55') + '" stroke-width="1.2" stroke-linecap="round"/>').join('') + '</g>';
 const flockG = (w, wide, dx) => {
-  const sn = w.k === 'snow', pts = wide ? [[318, 226, .95], [342, 230, .9, 1], [366, 225, .9], [390, 231, .88, 1], [412, 227, .85]] : [[152, 226, .66], [168, 230, .64, 1], [184, 225, .64], [200, 229, .62, 1]];
-  return (sn ? '' : pts.map(([x, y, k, f]) => '<g transform="translate(' + (x + dx) + ' ' + y + ') scale(' + (f ? -k : k) + ' ' + k + ')">' + sheepG(0, 0, 1) + '</g>').join('')) + (wide ? sharrDogG(452 + dx, 231, 1) : sharrDogG(224 + dx, 231, .72));
+  const sn = w.k === 'snow', pts = wide ? [[344, 226, .95], [364, 230, .9, 1], [384, 225, .9], [404, 231, .88, 1], [424, 227, .85]] : [[160, 226, .64], [176, 230, .62, 1], [192, 225, .62], [207, 229, .6, 1]];
+  return (sn ? '' : pts.map(([x, y, k, f]) => '<g transform="translate(' + (x + dx) + ' ' + y + ') scale(' + (f ? -k : k) + ' ' + k + ')">' + sheepG(0, 0, 1) + '</g>').join('')) + (wide ? sharrDogG(456 + dx, 231, 1) : sharrDogG(228 + dx, 231, .7));
 };
 const roadG = (w, FW, wide, dx) => {
   const y = wide ? 207 : 207, nt = !w.day, wet = w.k === 'rain' || w.k === 'storm' || w.k === 'snow';
@@ -812,8 +814,8 @@ const heroScene = (w, wide, VW) => {
     : {far:wet ? '#B3BFCC' : '#C3D0DD', farSnow:'#F4F8FB', mt1:wet ? '#5E8F6A' : '#5FA16E', mt2:wet ? '#9BB99E' : '#A6CEA0', tree:wet ? '#4D7A58' : '#4E8B5C', hill:wet ? '#A9C6A3' : '#B9DAB0', mead1:wet ? '#C3D9BC' : '#D3EBC9', mead2:wet ? '#B5CFAD' : '#C2E0B6', riv:'#6CB8EA', rivo:'#3E8FC7', cl:wet ? '#D7DEE6' : '#FFFFFF', t1:wet ? '#6E9E74' : '#74B97E', t2:wet ? '#8AB28C' : '#93CF96', house:'#FFFFFF', roof:'#C0563A', win:'#4A5A70'};
   const sea = w.season || seasonOf();
   if (!nt && !snow) { if (sea === 'autumn') { P.t1 = '#E08E45'; P.t2 = '#F0B45A'; } else if (sea === 'spring') { P.t1 = '#7FBF7F'; P.t2 = '#F7B6C8'; } else if (sea === 'winter') { P.t1 = '#7D9C88'; P.t2 = '#93B09D'; } }
-  const L = wide ? {pk:[560, 52], base:[380, 790], far:[[0, 150], [120, 118], [230, 146], [330, 124], [440, 150], [700, 120], [820, 140]], ber:[40, 330, 150], fork:[540, 190, 500, 238], arm:[[316, 233], [FW + 20, 244]], trees:[[30, 232, 1.1], [350, 226, 1], [455, 238, .9], [760, 236, 1.1]], f:[662, 690], fy:150, fw:24, lx:734, ly:214, ls:.5, nb:[210, 234, 30], px:614, py:210, ps:.27, sx:745, sy:44, cls:[[430, 40, .6], [700, 92, .5], [330, 26, .45]]}
-    : {pk:[300, 62], base:[176, 420], far:[[0, 150], [60, 128], [130, 146], [210, 132], [420, 130]], ber:[-14, 150, 162], fork:[264, 190, 246, 236], arm:[[136, 232], [420, 242]], trees:[], f:[322, 344], fy:150, fw:20, lx:368, ly:213, ls:.34, nb:[96, 234, 21], px:300, py:206, ps:.26, sx:362, sy:38, cls:[[232, 30, .45], [380, 92, .32]]};
+  const L = wide ? {pk:[560, 52], base:[380, 790], far:[[0, 150], [120, 118], [230, 146], [330, 124], [440, 150], [700, 120], [820, 140]], ber:[40, 330, 150], fork:[540, 190, 500, 238], arm:[[326 + dx, 233], [FW + 20, 244]], trees:[[30, 232, 1.1], [350, 226, 1], [455, 238, .9], [760, 236, 1.1]], f:[662, 690], fy:150, fw:24, lx:734, ly:214, ls:.5, nb:[210, 234, 30], px:614, py:210, ps:.27, sx:745, sy:44, cls:[[430, 40, .6], [700, 92, .5], [330, 26, .45]]}
+    : {pk:[300, 62], base:[176, 420], far:[[0, 150], [60, 128], [130, 146], [210, 132], [420, 130]], ber:[-14, 150, 162], fork:[264, 190, 246, 236], arm:[[146 + dx, 232], [FW + 20, 242]], trees:[], f:[322, 344], fy:150, fw:20, lx:368, ly:213, ls:.34, nb:[96, 234, 21], px:300, py:206, ps:.26, sx:362, sy:38, cls:[[232, 30, .45], [380, 92, .32]]};
   const pk = [L.pk[0] + dx, L.pk[1]], b0 = L.base[0] + dx, b1 = L.base[1] + dx, sl = (pk[0] - b0) / (200 - pk[1]), sr = (b1 - pk[0]) / (196 - pk[1]);
   const farR = '<path d="M-20,200 ' + L.far.map(([x, y]) => 'L' + (x + dx) + ',' + y).join(' ') + ' L' + (FW + 20) + ',200 Z" fill="' + P.far + '"/>' +
     L.far.slice(1, -1).filter((_, i) => i % 2 === 0).map(([x, y]) => '<path d="M' + (x + dx - 9) + ',' + (y + 9) + ' L' + (x + dx) + ',' + y + ' L' + (x + dx + 9) + ',' + (y + 9) + ' L' + (x + dx + 4) + ',' + (y + 7) + ' L' + (x + dx) + ',' + (y + 11) + ' L' + (x + dx - 4) + ',' + (y + 7) + ' Z" fill="' + P.farSnow + '" opacity=".9"/>').join('');
@@ -851,7 +853,7 @@ const heroScene = (w, wide, VW) => {
   const sky = w.day ? (w.k === 'clear' ? '<circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 34 : 24) + '" fill="#FFE9A8" opacity=".55"/><circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 22 : 15) + '" fill="#FFD25E"/>' : '')
     : '<g transform="translate(' + (L.sx + dx) + ' ' + L.sy + ')"><path d="M6,-18 A18,18 0 1 0 6,18 A14,14 0 1 1 6,-18 Z" fill="#FFF1B8"/></g>' + (w.k === 'clear' ? (wide ? [[420, 30], [470, 70], [520, 22], [690, 90], [790, 20], [380, 95]] : [[230, 14], [345, 70], [395, 96], [210, 56]]).map(([x, y], i) => '<circle cx="' + (x + dx) + '" cy="' + y + '" r="' + (1.2 + i % 2) + '" fill="#FFF7D6"/>').join('') : '');
   const clouds = '<g class="drift">' + L.cls.map(([x, y, s]) => softCloud(x + dx, y, s * (w.k === 'clear' ? 1 : 1.25), P.cl)).join('') + '</g>' + (w.k !== 'clear' ? softCloud(L.pk[0] + dx - 40, L.pk[1] + 10, wide ? .7 : .5, P.cl) : '');
-  return sky + clouds + farR + lj + ber + mead + trB + river + roadG(w, FW, wide, dx) + bridgeG([s1[0], 0], s1, 207, nt, snow, wide) + tr + trF + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + lakeG((wide ? 200 : 72) + dx, wide ? 232 : 232, wide ? 118 : 66, wide ? 14 : 13, nt, snow, w) + flockG(w, wide, dx) +
+  return sky + clouds + farR + lj + ber + mead + trB + river + roadG(w, FW, wide, dx) + bridgeG([s1[0], 0], s1, 207, nt, snow, wide) + tr + trF + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + lakeG((wide ? 320 + dx : 140 + dx) / 2, 232, (wide ? 340 + dx : 160 + dx) / 2, wide ? 17 : 16, nt, snow, w) + flockG(w, wide, dx) +
     '<ellipse cx="' + (L.px + dx) + '" cy="' + (L.py + 24 * L.ps / .22) + '" rx="' + 16 * L.ps / .22 + '" ry="3" fill="#1F2A44" opacity=".12"/>' + pikaWx(L.px + dx, L.py, L.ps, w) +
     lifeG(w, FW, wide, sea) + (festToday() && !(w.bed && !w.day) ? festG(FW, wide, !w.day) : '') +
     (w.k === 'fog' ? '<rect width="' + FW + '" height="260" fill="#fff" opacity=".4"/>' : '') +
@@ -892,7 +894,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '20.12.2026 15:23';
+const PIKA_VER = '20.12.2026 15:27';
 const home = () => {
   if (S.level === 'small') return homeSmall();
   const tiles = TILES.filter(t => !(t.big && S.level === 'small') && !S.off[t.h]), kid = kidOf(G.cur);
@@ -3307,6 +3309,7 @@ const parent = tab => {
   if (tab === 'femijet') {
     body = G.kids.map(k => '<section class="prow kidrow' + (k.id === G.cur ? ' cur' : '') + '"><div class="kh">' + avatar(k, 52) + '<input class="kn" data-id="' + k.id + '" value="' + esc(k.name || '') + '" placeholder="' + esc(kidName(k)) + '" maxlength="20" aria-label="Emri i fëmijës">' + (k.id === G.cur ? '<span class="tag">Po luan tani</span>' : '<button class="pill" data-use="' + k.id + '">Le të luajë</button>') + '</div>' +
       '<div class="avs">' + AV.map((a, i) => '<button class="avb' + ((k.av || 0) === i ? ' on' : '') + '" data-av="' + i + '" data-id="' + k.id + '" style="background:' + a[1] + '" aria-label="Figura ' + (i + 1) + '">' + a[0] + '</button>').join('') + '</div>' +
+      '<p>Gjinia</p><div class="seg">' + [['vajze', '👧 Vajzë'], ['djale', '👦 Djalë']].map(([g, l]) => '<button class="pill' + (k.g === g ? ' on' : '') + '" data-gen="' + g + '" data-id="' + k.id + '">' + l + '</button>').join('') + '</div>' +
       (k.id === G.cur ? '<p>Mosha</p>' + seg('level', [['small', '1–3 vjeç'], ['big', '4–7 vjeç']], S.level) : '') +
       (G.kids.length > 1 ? '<div><button class="lnk red" data-del="' + k.id + '">Fshi profilin</button></div>' : '') + '</section>').join('') +
       (G.kids.length < 6 ? '<div style="text-align:center"><button class="pill main" id="addk">+ Shto fëmijë</button></div>' : '');
@@ -3331,7 +3334,8 @@ const parent = tab => {
     '<div class="plist">' + body + '</div><div style="text-align:center;margin-top:20px"><button class="pill main" data-go="home">Kthehu te fëmija</button></div></main>';
   const W = app.querySelector('.pwrap'), re = () => parent(tab);
   W.addEventListener('click', e => {
-    const b = e.target.closest('[data-k],[data-off],[data-use],[data-av],[data-del]'); if (!b) return;
+    const b = e.target.closest('[data-k],[data-off],[data-use],[data-av],[data-del],[data-gen]'); if (!b) return;
+    if (b.dataset.gen) { const kk = kidOf(b.dataset.id); kk.g = kk.g === b.dataset.gen ? '' : b.dataset.gen; save(); return re(); }
     if (b.dataset.k) {
       const k = b.dataset.k, v = b.dataset.v;
       const val = v === 'true' ? true : v === 'false' ? false : (k === 'level' || k === 'tl') ? v : +v;
