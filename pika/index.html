@@ -835,7 +835,7 @@ const heroScene = (w, wide, VW) => {
   const mead = '<defs><linearGradient id="md" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P.mead1 + '"/><stop offset="1" stop-color="' + P.mead2 + '"/></linearGradient></defs><path d="M-20,204 C' + FW * .3 + ',196 ' + FW * .65 + ',202 ' + (FW + 20) + ',198 L' + (FW + 20) + ',262 L-20,262 Z" fill="url(#md)"/>';
   // Bifurkacioni: lumi i hollë që zbret nga mali dhe ndahet në dy
   const fk = L.fork, s0 = [fk[0] + dx, fk[1]], s1 = [fk[2] + dx, fk[3]], A = L.arm;
-  const path = 'M' + s0[0] + ',' + (s0[1] - 22) + ' C' + (s0[0] + 10) + ',' + (s0[1] - 12) + ' ' + s1[0] + ',' + (s0[1] - 10) + ' ' + s1[0] + ',' + s0[1] + ' L' + s1[0] + ',' + s1[1] +
+  const path = 'M' + s1[0] + ',201 L' + s1[0] + ',' + s1[1] +
     ' M' + s1[0] + ',' + s1[1] + ' C' + (s1[0] - 40) + ',' + (s1[1] + 10) + ' ' + (s1[0] - 70) + ',' + (s1[1] - 2) + ' ' + ((s1[0] + A[0][0]) / 2) + ',' + ((s1[1] + A[0][1]) / 2 + 4) + ' S' + (A[0][0] + 40) + ',' + (A[0][1] - 4) + ' ' + A[0][0] + ',' + A[0][1] +
     ' M' + s1[0] + ',' + s1[1] + ' C' + (s1[0] + 40) + ',' + (s1[1] + 12) + ' ' + (s1[0] + 70) + ',' + (s1[1] + 2) + ' ' + ((s1[0] + A[1][0]) / 2) + ',' + ((s1[1] + A[1][1]) / 2 + 6) + ' S' + (A[1][0] - 40) + ',' + (A[1][1] - 4) + ' ' + A[1][0] + ',' + A[1][1];
   const river = '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '" stroke="' + P.rivo + '" stroke-width="' + (wide ? 8 : 6.5) + '"/><path d="' + path + '" stroke="' + P.riv + '" stroke-width="' + (wide ? 5 : 4) + '"/><path class="flow" d="' + path + '" stroke="#fff" stroke-width="1.4" opacity=".85" stroke-dasharray="4 10"/></g>';
@@ -894,7 +894,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '20.12.2026 15:29';
+const PIKA_VER = '20.12.2026 15:34';
 const pikaUpd = () => { if (!/github\.io$/.test(location.hostname)) return; fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if (j.v && j.v !== PIKA_VER) { const u = new URL(location.href); if (u.searchParams.get('v') === j.v.replace(/\D/g, '')) return; u.searchParams.set('v', j.v.replace(/\D/g, '')); location.replace(u.toString()); } }).catch(() => {}); };
 setTimeout(pikaUpd, 800); document.addEventListener('visibilitychange', () => { if (!document.hidden) pikaUpd(); });
 const home = () => {
