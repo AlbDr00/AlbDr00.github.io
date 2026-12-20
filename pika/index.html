@@ -895,7 +895,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '20.12.2026 15:38';
+const PIKA_VER = '20.12.2026 15:44';
 const pikaUpd = () => { if (!/github\.io$/.test(location.hostname)) return; fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if (j.v && j.v !== PIKA_VER) { const u = new URL(location.href); if (u.searchParams.get('v') === j.v.replace(/\D/g, '')) return; u.searchParams.set('v', j.v.replace(/\D/g, '')); location.replace(u.toString()); } }).catch(() => {}); };
 setTimeout(pikaUpd, 800); document.addEventListener('visibilitychange', () => { if (!document.hidden) pikaUpd(); });
 const home = () => {
@@ -2202,9 +2202,9 @@ const ATD = [
     ['Çarshia e Madhe', '🛍️', 'Gjakovë', ['Është një nga pazaret më të vjetra në Kosovë.', 'Dyqanet e vogla kanë kepenga druri.', 'Dikur aty punonin zejtarë: rrobaqepës, argjendarë e këpucarë.'], 'Shiko kepengat e drunjta të dyqaneve.'],
     ['Kompleksi Memorial Adem Jashari', '🕊️', 'Prekaz', ['Është vend kujtimi për Adem Jasharin dhe familjen e tij.', 'Ata dhanë jetën për lirinë e Kosovës.', 'Çdo vit e vizitojnë shumë njerëz nga e gjithë bota.'], 'Aty flasim me zë të ulët dhe me respekt.'],
     ['Ulpiana', '🏛️', 'Pranë Graçanicës', ['Është një qytet i lashtë, rreth 2 000 vjeç.', 'Sot shihen themelet e shtëpive dhe rrugët e vjetra.', 'Arkeologët gërmojnë aty dhe gjejnë sende të vjetra.'], 'Imagjino si jetonin fëmijët këtu shumë kohë më parë.'],
-    ['Kalaja e Novobërdës', '🏰', 'Novobërdë', ['Është kala e vjetër mbi një kodër.', 'Dikur aty kishte miniera të njohura argjendi.', 'Muret e saj janë prej guri dhe shumë të trasha.'], 'Prek muret e gurta dhe shiko pamjen përreth.']
-  ],
-    ['Qeni i Sharrit', '🐕', 'Malet e Sharrit', ['Është qen i madh dhe i fortë, me qime të dendura gri ose kafe.', 'Për shekuj ka ruajtur kopetë e deleve në malet e Sharrit nga ujqit dhe arinjtë.', 'Është besnik dhe i butë me familjen e vet, por trim kur e mbron kopenë.'], 'Në fshatrat e Sharrit kërko qentë që rrinë pranë deleve.']],
+    ['Kalaja e Novobërdës', '🏰', 'Novobërdë', ['Është kala e vjetër mbi një kodër.', 'Dikur aty kishte miniera të njohura argjendi.', 'Muret e saj janë prej guri dhe shumë të trasha.'], 'Prek muret e gurta dhe shiko pamjen përreth.'],
+    ['Qeni i Sharrit', '🐕', 'Malet e Sharrit', ['Është qen i madh dhe i fortë, me qime të dendura gri ose kafe.', 'Për shekuj ka ruajtur kopetë e deleve në malet e Sharrit nga ujqit dhe arinjtë.', 'Është besnik dhe i butë me familjen e vet, por trim kur e mbron kopenë.'], 'Në fshatrat e Sharrit kërko qentë që rrinë pranë deleve.']
+  ]],
   ['shqiperia', 'Shqipëria', '🇦🇱', '#D9433B', [
     ['Berati', '🏘️', 'Berat', ['Quhet «qyteti i një mbi një dritareve».', 'Shtëpitë e bardha ngjiten njëra mbi tjetrën në kodër.', 'Është në listën e trashëgimisë botërore të UNESCO-s.'], 'Numëro dritaret e shtëpive në lagjen Mangalem!'],
     ['Gjirokastra', '🪨', 'Gjirokastër', ['Quhet «qyteti i gurtë».', 'Edhe çatitë e shtëpive janë prej guri.', 'Mbi qytet ngrihet një kala e madhe.'], 'Ec nëpër rrugët me kalldrëm dhe shiko çatitë e gurta.'],
