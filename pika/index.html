@@ -160,8 +160,8 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 .kchip{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:6px 14px 6px 6px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:800;min-height:44px}
 .kchip.on{background:var(--night);color:#fff}
 .pnote{margin:4px 2px 12px;color:var(--soft);font-weight:700;font-size:15px}
-.ptabs{display:flex;gap:4px;background:var(--card);border-radius:999px;padding:4px;box-shadow:0 3px 0 var(--line);margin-bottom:14px;overflow-x:auto}
-.ptabs button{flex:1;border:0;background:none;border-radius:999px;padding:10px 4px;font-weight:800;font-size:clamp(12.5px,3.4vw,15px);white-space:nowrap;color:var(--soft);min-height:44px}
+.ptabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--card);border-radius:22px;padding:6px;box-shadow:0 3px 0 var(--line);margin-bottom:14px}
+.ptabs button{border:0;background:none;border-radius:16px;padding:8px 2px 7px;font-weight:800;font-size:clamp(11px,3vw,14px);white-space:nowrap;color:var(--soft);min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;text-overflow:ellipsis}.ptabs button span{font-size:22px;line-height:1}
 .ptabs button.on{background:var(--night);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;grid-column:1/-1}
 .stat{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:2px}
@@ -3167,7 +3167,7 @@ setInterval(() => {
 }, 1000);
 
 /* --- paneli --- */
-const PTABS = [['raporti', 'Raporti'], ['koha', 'Koha'], ['pjeset', 'Pjesët'], ['femijet', 'Fëmijët'], ['cilesimet', 'Cilësimet']];
+const PTABS = [['raporti', 'Raporti', '📊'], ['koha', 'Koha', '⏰'], ['pjeset', 'Pjesët', '🧩'], ['femijet', 'Fëmijët', '👧'], ['cilesimet', 'Cilësimet', '⚙️']];
 const parent = tab => {
   if (!gateOK) { app.innerHTML = bar('Për prindin'); return gate(() => parent(tab)); }
   tab = PTABS.some(t => t[0] === tab) ? tab : 'raporti';
@@ -3227,7 +3227,7 @@ const parent = tab => {
   app.innerHTML = bar('Për prindin') + '<main class="wrap pwrap">' +
     '<div class="kidsel">' + G.kids.map(k => '<button class="kchip' + (k.id === G.cur ? ' on' : '') + '" data-use="' + k.id + '">' + avatar(k, 30) + '<span>' + esc(kidName(k)) + '</span></button>').join('') + '</div>' +
     '<p class="pnote">Cilësimet dhe raporti më poshtë janë për <b>' + esc(kidName(kid)) + '</b>.</p>' +
-    '<nav class="ptabs">' + PTABS.map(t => '<button class="' + (t[0] === tab ? 'on' : '') + '" data-go="prindi-' + t[0] + '">' + t[1] + '</button>').join('') + '</nav>' +
+    '<nav class="ptabs">' + PTABS.map(t => '<button class="' + (t[0] === tab ? 'on' : '') + '" data-go="prindi-' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '><span aria-hidden="true">' + t[2] + '</span>' + t[1] + '</button>').join('') + '</nav>' +
     '<div class="plist">' + body + '</div><div style="text-align:center;margin-top:20px"><button class="pill main" data-go="home">Kthehu te fëmija</button></div></main>';
   const W = app.querySelector('.pwrap'), re = () => parent(tab);
   W.addEventListener('click', e => {
