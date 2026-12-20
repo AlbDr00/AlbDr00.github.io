@@ -386,6 +386,11 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 @keyframes ppop{0%{transform:scale(1);opacity:1}40%{transform:scale(1.15,.85)}100%{transform:scale(.1);opacity:0}}
 @keyframes pfall{0%{transform:translateY(-240px);opacity:1}62%{transform:translateY(0) scale(1.12,.86)}78%{transform:translateY(-12px) scale(.95,1.06)}100%{transform:translateY(0) scale(1)}}
 .spl{animation:spl .8s ease-out forwards}@keyframes spl{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 30px));opacity:0}}
+.rip{animation:rip 3s ease-in-out infinite}@keyframes rip{0%,100%{opacity:.25}50%{opacity:.8}}
+.conf{transform:translate(var(--x),-10px);animation:conf 5s linear infinite}@keyframes conf{0%{transform:translate(var(--x),-10px) rotate(0)}100%{transform:translate(calc(var(--x) + 20px),250px) rotate(540deg)}}
+.bln{transform:translate(var(--x),260px);animation:bln 9s linear infinite}@keyframes bln{0%{transform:translate(var(--x),260px)}50%{transform:translate(calc(var(--x) - 10px),130px)}100%{transform:translate(var(--x),-30px)}}
+.fwk{transform-box:view-box;animation:fwk 2.8s ease-out infinite;opacity:0}@keyframes fwk{0%{transform:scale(.2);opacity:0}15%{opacity:1}70%{transform:scale(1.25);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.conf,.bln,.fwk{animation:none;opacity:1}}
 </style>
 
 <div id="app"></div>
@@ -712,6 +717,14 @@ const softCloud = (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') 
 const roundTree = (x, y, s, c1, c2) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-2.2" y="-14" width="4.4" height="16" rx="1.5" fill="#8A5A3B"/><circle cx="-6" cy="-18" r="9" fill="' + c1 + '"/><circle cx="6" cy="-20" r="10" fill="' + c2 + '"/><circle cx="0" cy="-27" r="9" fill="' + c2 + '"/></g>';
 
 /* Pika sipas motit: shall dhe kapelë në borë, çadër në shi, syze dhe çadër plazhi në vapë */
+const festToday = () => { if (WXP && WXP.fest !== undefined) return FEST[WXP.fest]; const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(); if (m === 12 && dd === 31) return FEST[0]; return FEST.find(f => f[0] === m && f[1] === dd) || null; };
+const festG = (FW, wide, nt) => {
+  const cols = ['#FF6B6B', '#FFD04D', '#7CC6F2', '#8BD17C', '#F49AB0', '#B6A6F0'];
+  let o = Array.from({length:wide ? 26 : 16}, (_, i) => '<rect class="conf" style="--x:' + Math.round((i * 53 + 17) % FW) + 'px;animation-delay:-' + ((i * 0.37) % 5).toFixed(2) + 's;animation-duration:' + (4 + i % 3) + 's" x="-2" y="-3" width="4" height="6" rx="1" fill="' + cols[i % 6] + '"/>').join('');
+  if (nt) o += [[.66, 40, '#FFD04D'], [.84, 26, '#FF6B6B'], [.74, 92, '#7CC6F2'], [.94, 72, '#8BD17C']].map(([f, y, c], i) => '<g class="fwk" style="animation-delay:' + i * .7 + 's;transform-origin:' + Math.round(FW * f) + 'px ' + y + 'px">' + Array.from({length:12}, (_, k) => { const a = k / 12 * Math.PI * 2; return '<path d="M' + (FW * f + Math.cos(a) * 5) + ',' + (y + Math.sin(a) * 5) + ' L' + (FW * f + Math.cos(a) * 16) + ',' + (y + Math.sin(a) * 16) + '" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>'; }).join('') + '</g>').join('');
+  else o += [[.58, '#FF6B6B'], [.74, '#FFD04D'], [.88, '#7CC6F2']].map(([f, c], i) => '<g class="bln" style="--x:' + Math.round(FW * f) + 'px;animation-delay:-' + i * 3 + 's"><ellipse cx="0" cy="0" rx="7" ry="9" fill="' + c + '"/><path d="M0,9 q-3,8 1,16" stroke="#8E9BB3" stroke-width=".8" fill="none"/></g>').join('');
+  return o;
+};
 let YAWNED = false;
 const pikaWx = (x, y, s, w) => {
   const hot = w.day && w.k === 'clear' && w.t !== undefined && w.t >= 28, g = c => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + c + '</g>';
@@ -728,6 +741,11 @@ const pikaWx = (x, y, s, w) => {
       '<path d="M-212,-124 Q-92,-250 28,-124 Z" fill="#FFD04D"/><path d="M-172,-124 Q-112,-238 -92,-124 Z" fill="#FF8F78"/><path d="M-92,-124 Q-72,-238 -12,-124 Z" fill="#FF8F78"/>' +
       '<path d="M-212,-124 Q-192,-112 -172,-124 Q-152,-112 -132,-124 Q-112,-112 -92,-124 Q-72,-112 -52,-124 Q-32,-112 -12,-124 Q8,-112 28,-124 Z" fill="#E8B23A"/><circle cx="-92" cy="-190" r="7" fill="#5A4030"/>');
   }
+  const fe = festToday();
+  if (fe && !(w.bed && !w.day)) {
+    if (w.k !== 'snow') front += g('<g transform="rotate(14)"><path d="M-30,-74 L0,-158 L30,-74 Z" fill="#FFD04D"/><path d="M-20,-102 L20,-102 M-12,-126 L12,-126" stroke="#FF6B6B" stroke-width="7"/><path d="M-30,-74 L0,-158 L30,-74" fill="none" stroke="#E0A800" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-160" r="10" fill="#FF6B6B"/></g>');
+    if (/Nëntori|Shkurti/.test(fe[2])) front += g('<path d="M66,70 L104,-96" stroke="#8A6A4A" stroke-width="7" stroke-linecap="round"/>' + '<g transform="translate(104 -98) rotate(-8)">' + (/Shkurti/.test(fe[2]) ? flagKS(0, 0, 110) : flagAL(0, 0, 110)) + '</g>');
+  }
   const bed = w.bed && !w.day, zz = '<g class="zzz" font-family="Baloo 2,sans-serif" font-weight="800" fill="#FFF7D6"><text x="' + (x - 95 * s) + '" y="' + (y - 70 * s) + '" font-size="' + 46 * s + '">z</text><text x="' + (x - 135 * s) + '" y="' + (y - 115 * s) + '" font-size="' + 60 * s + '">z</text><text x="' + (x - 185 * s) + '" y="' + (y - 170 * s) + '" font-size="' + 76 * s + '">Z</text></g>';
   let pk;
   if (bed && !YAWNED) { YAWNED = true; pk = '<g class="pyawn">' + pikaG(x, y, s, {sleep:true}) + '<ellipse cx="' + x + '" cy="' + (y + 74 * s) + '" rx="' + 14 * s + '" ry="' + 20 * s + '" fill="#1F2A44"/><ellipse cx="' + x + '" cy="' + (y + 82 * s) + '" rx="' + 8 * s + '" ry="' + 7 * s + '" fill="#F49AB0"/></g><g class="pzz">' + pikaG(x, y, s, {sleep:true}) + zz + '</g>'; }
@@ -741,11 +759,25 @@ const carG = (c, nt, bus) => bus
   : '<g><path d="M-11,-3 v-4 q0,-2 2,-2 h3 l3,-4 h7 l3,4 h3 q2,0 2,2 v4 Z" fill="' + c + '"/><path d="M-4.6,-9.4 l2.4,-3 h5 l2.4,3 Z" fill="#CFE6F7"/><circle cx="-6" cy="-2" r="2.4" fill="#2B2F3A"/><circle cx="6" cy="-2" r="2.4" fill="#2B2F3A"/>' + (nt ? '<circle cx="11" cy="-5" r="1.4" fill="#FFE58A"/><path d="M12,-5 l14,-3 v6 Z" fill="#FFE58A" opacity=".35"/>' : '') + '</g>';
 const walkerG = (c, h, kid) => '<g><circle cx="0" cy="' + (-h - 2.6) + '" r="2.6" fill="#F2C9A5"/><rect x="-2.4" y="' + (-h) + '" width="4.8" height="' + h * .55 + '" rx="2" fill="' + c + '"/><path class="lg1" d="M-1,' + (-h * .45) + ' l-1.6,' + h * .45 + '" stroke="#3A4A63" stroke-width="1.6" stroke-linecap="round"/><path class="lg2" d="M1,' + (-h * .45) + ' l1.6,' + h * .45 + '" stroke="#3A4A63" stroke-width="1.6" stroke-linecap="round"/></g>';
 const sheepG = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="-5" rx="7" ry="5" fill="#FFFFFF"/><circle cx="-5" cy="-8" r="3" fill="#FFFFFF"/><circle cx="4" cy="-9" r="3" fill="#FFFFFF"/><ellipse cx="7.5" cy="-6" rx="2.6" ry="2.2" fill="#3A3A4A"/><path d="M-4,-1 v3 M3,-1 v3" stroke="#3A3A4A" stroke-width="1.4"/></g>';
-const bridgeG = (a, b, y, nt, sn) => {
-  const t = (y - a[1]) / (b[1] - a[1]), x = a[0] + (b[0] - a[0]) * t, st = nt ? '#7E8496' : '#C9B79C', dk = nt ? '#5E6476' : '#A8977A';
-  return '<g><path d="M' + (x - 17) + ',' + (y + 4) + ' h34 v6 h-4 q-13,-11 -26,0 h-4 Z" fill="' + st + '"/><path d="M' + (x - 13) + ',' + (y + 10) + ' q13,-11 26,0" fill="none" stroke="' + dk + '" stroke-width="1.2"/>' +
-    '<rect x="' + (x - 17) + '" y="' + (y - 9) + '" width="34" height="2.2" rx="1" fill="' + st + '"/>' + [-15, -7.5, 0, 7.5, 15].map(d => '<rect x="' + (x + d - .9) + '" y="' + (y - 9) + '" width="1.8" height="5.5" fill="' + st + '"/>').join('') +
-    (sn ? '<rect x="' + (x - 17) + '" y="' + (y - 10.5) + '" width="34" height="1.8" rx=".9" fill="#fff"/>' : '') + '</g>';
+const bridgeG = (a, b, y, nt, sn, wide) => {
+  const t = (y - a[1]) / (b[1] - a[1]), x = a[0] + (b[0] - a[0]) * t, k = wide ? 1.25 : 1, W = 22 * k, st = nt ? '#80879A' : '#CDBB9C', dk = nt ? '#5C6274' : '#A8956F', wat = nt ? '#3D6EA8' : '#4FA3DC';
+  return '<g>' +
+    '<path d="M' + (x - W) + ',' + (y + 4) + ' H' + (x + W) + ' V' + (y + 14 * k) + ' H' + (x + W * .62) + ' A' + W * .62 + ',' + 9 * k + ' 0 0 0 ' + (x - W * .62) + ',' + (y + 14 * k) + ' H' + (x - W) + ' Z" fill="' + st + '"/>' +
+    '<path d="M' + (x - W * .62) + ',' + (y + 14 * k) + ' A' + W * .62 + ',' + 9 * k + ' 0 0 1 ' + (x + W * .62) + ',' + (y + 14 * k) + ' Z" fill="' + wat + '" opacity=".55"/>' +
+    '<path d="M' + (x - W * .62) + ',' + (y + 14 * k) + ' A' + W * .62 + ',' + 9 * k + ' 0 0 1 ' + (x + W * .62) + ',' + (y + 14 * k) + '" fill="none" stroke="' + dk + '" stroke-width="1.4"/>' +
+    [-.8, -.4, .4, .8].map(f => '<path d="M' + (x + W * f) + ',' + (y + 5) + ' v' + (f * f > .3 ? 8 * k : 3 * k) + '" stroke="' + dk + '" stroke-width=".8" opacity=".6"/>').join('') +
+    '<rect x="' + (x - W - 1) + '" y="' + (y - 4 - 6 * k) + '" width="' + (2 * W + 2) + '" height="' + 2.4 * k + '" rx="1" fill="' + st + '"/>' +
+    Array.from({length:7}, (_, i) => '<rect x="' + (x - W + i * W / 3 - .9) + '" y="' + (y - 4 - 6 * k) + '" width="1.8" height="' + 6 * k + '" fill="' + st + '"/>').join('') +
+    '<rect x="' + (x - W - 2) + '" y="' + (y - 4 - 8 * k) + '" width="4" height="' + (8 * k + 18 * k) + '" rx="1" fill="' + dk + '"/><rect x="' + (x + W - 2) + '" y="' + (y - 4 - 8 * k) + '" width="4" height="' + (8 * k + 18 * k) + '" rx="1" fill="' + dk + '"/>' +
+    (sn ? '<rect x="' + (x - W - 2) + '" y="' + (y - 5.5 - 6 * k) + '" width="' + (2 * W + 4) + '" height="2" rx="1" fill="#fff"/>' : '') + '</g>';
+};
+const sharrDogG = (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M9,-11 q9,-7 4,-15 q-3,5 -2,9 Z" fill="#7D7468"/><rect x="-8.5" y="-6" width="3" height="7" rx="1" fill="#655D52"/><rect x="-3.5" y="-6" width="3" height="7" rx="1" fill="#655D52"/><rect x="3" y="-6" width="3" height="7" rx="1" fill="#655D52"/><rect x="7.5" y="-6" width="3" height="7" rx="1" fill="#655D52"/><ellipse cx="1" cy="-9.5" rx="11.5" ry="6.5" fill="#7D7468"/><ellipse cx="-8" cy="-10" rx="4" ry="5" fill="#A0968A"/><circle cx="-11" cy="-16" r="5.6" fill="#7D7468"/><ellipse cx="-16" cy="-14.6" rx="3.8" ry="2.5" fill="#655D52"/><circle cx="-19.2" cy="-15.2" r="1.1" fill="#1F2A44"/><circle cx="-12.4" cy="-17.4" r=".95" fill="#1F2A44"/><path d="M-10,-21 l-1,-4 l4,2.2 Z" fill="#5C5348"/></g>';
+const lakeG = (cx, cy, rx, ry, nt, sn) => '<g><ellipse cx="' + cx + '" cy="' + (cy + 1.5) + '" rx="' + (rx + 3) + '" ry="' + (ry + 2.5) + '" fill="' + (sn ? '#DDE6EE' : nt ? '#2B4A3E' : '#A9CF9E') + '"/><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + (sn ? '#CFE6F5' : nt ? '#2F5D8F' : '#5FB0E4') + '"/><ellipse cx="' + (cx - rx * .15) + '" cy="' + (cy - ry * .25) + '" rx="' + rx * .7 + '" ry="' + ry * .45 + '" fill="' + (sn ? '#E8F4FB' : nt ? '#3F72A8' : '#86C8EF') + '"/>' +
+  (sn ? '' : '<path class="rip" d="M' + (cx - rx * .4) + ',' + cy + ' h' + rx * .25 + ' M' + (cx + rx * .1) + ',' + (cy + ry * .35) + ' h' + rx * .3 + ' M' + (cx - rx * .1) + ',' + (cy - ry * .4) + ' h' + rx * .2 + '" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/>') +
+  [[-.92, .1], [-.85, -.3], [.88, -.25], [.94, .15]].map(([fx, fy]) => '<path d="M' + (cx + rx * fx) + ',' + (cy + ry * fy + 2) + ' l-1,-7 M' + (cx + rx * fx + 2) + ',' + (cy + ry * fy + 2) + ' l1,-9 M' + (cx + rx * fx + 4) + ',' + (cy + ry * fy + 2) + ' l2,-6" stroke="' + (nt ? '#3E7A5C' : '#5A9A55') + '" stroke-width="1.2" stroke-linecap="round"/>').join('') + '</g>';
+const flockG = (w, wide, dx) => {
+  const sn = w.k === 'snow', pts = wide ? [[318, 226, .95], [342, 230, .9, 1], [366, 225, .9], [390, 231, .88, 1], [412, 227, .85]] : [[128, 227, .72], [146, 231, .7, 1], [164, 226, .7], [184, 230, .68, 1]];
+  return (sn ? '' : pts.map(([x, y, k, f]) => '<g transform="translate(' + (x + dx) + ' ' + y + ') scale(' + (f ? -k : k) + ' ' + k + ')">' + sheepG(0, 0, 1) + '</g>').join('')) + (wide ? sharrDogG(440 + dx, 231, 1) : sharrDogG(212 + dx, 231, .78));
 };
 const roadG = (w, FW, wide, dx) => {
   const y = wide ? 207 : 207, nt = !w.day, wet = w.k === 'rain' || w.k === 'storm' || w.k === 'snow';
@@ -762,7 +794,7 @@ const lifeG = (w, FW, wide, sea) => {
   if (sea === 'autumn' && w.k !== 'snow') { const lc = ['#E8954A', '#D9643A', '#F2B45C', '#C9822E'];
     o += Array.from({length:wide ? 14 : 8}, (_, i) => '<path class="leaf lf' + (i % 4) + '" style="--x:' + Math.round((i * 97 + 40) % FW) + 'px;animation-delay:-' + (i * 1.3) % 9 + 's" d="M0,-4 C3,-3 4,1 0,4 C-4,1 -3,-3 0,-4 Z" fill="' + lc[i % 4] + '"/>').join('') +
       Array.from({length:wide ? 18 : 10}, (_, i) => '<ellipse cx="' + Math.round((i * 61 + 15) % FW) + '" cy="' + (220 + (i * 7) % 26) + '" rx="3" ry="1.6" fill="' + lc[i % 4] + '" transform="rotate(' + (i * 37 % 180) + ' ' + Math.round((i * 61 + 15) % FW) + ' ' + (220 + (i * 7) % 26) + ')"/>').join(''); }
-  if (w.day && w.k !== 'snow') o += wide ? sheepG(300, 236, 1) + sheepG(322, 240, .9) + sheepG(760, 232, .9) : sheepG(196, 238, .8) + sheepG(214, 242, .7);
+  if (w.day && w.k !== 'snow' && wide) o += sheepG(760, 232, .9);
   if (!w.day && sea === 'summer' && calm) o += Array.from({length:6}, (_, i) => '<circle class="ffly" style="animation-delay:-' + i * .7 + 's" cx="' + Math.round((i * 71 + 30) % FW) + '" cy="' + (205 + (i * 9) % 30) + '" r="1.8" fill="#FFF3A0"/>').join('');
   return o;
 };
@@ -773,8 +805,8 @@ const heroScene = (w, wide, VW) => {
     : {far:wet ? '#B3BFCC' : '#C3D0DD', farSnow:'#F4F8FB', mt1:wet ? '#5E8F6A' : '#5FA16E', mt2:wet ? '#9BB99E' : '#A6CEA0', tree:wet ? '#4D7A58' : '#4E8B5C', hill:wet ? '#A9C6A3' : '#B9DAB0', mead1:wet ? '#C3D9BC' : '#D3EBC9', mead2:wet ? '#B5CFAD' : '#C2E0B6', riv:'#6CB8EA', rivo:'#3E8FC7', cl:wet ? '#D7DEE6' : '#FFFFFF', t1:wet ? '#6E9E74' : '#74B97E', t2:wet ? '#8AB28C' : '#93CF96', house:'#FFFFFF', roof:'#C0563A', win:'#4A5A70'};
   const sea = w.season || seasonOf();
   if (!nt && !snow) { if (sea === 'autumn') { P.t1 = '#E08E45'; P.t2 = '#F0B45A'; } else if (sea === 'spring') { P.t1 = '#7FBF7F'; P.t2 = '#F7B6C8'; } else if (sea === 'winter') { P.t1 = '#7D9C88'; P.t2 = '#93B09D'; } }
-  const L = wide ? {pk:[560, 52], base:[380, 790], far:[[0, 150], [120, 118], [230, 146], [330, 124], [440, 150], [700, 120], [820, 140]], ber:[40, 330, 150], fork:[520, 196, 470, 214], arm:[[-20, 230], [FW + 20, 238]], trees:[[30, 232, 1.1], [350, 226, 1], [455, 238, .9], [760, 236, 1.1]], f:[662, 690], fy:150, fw:24, lx:734, ly:214, ls:.5, nb:[210, 234, 30], px:614, py:210, ps:.27, sx:745, sy:44, cls:[[430, 40, .6], [700, 92, .5], [330, 26, .45]]}
-    : {pk:[300, 62], base:[176, 420], far:[[0, 150], [60, 128], [130, 146], [210, 132], [420, 130]], ber:[-14, 150, 162], fork:[262, 196, 236, 212], arm:[[-20, 228], [420, 236]], trees:[[172, 228, .9]], f:[322, 344], fy:150, fw:20, lx:377, ly:213, ls:.34, nb:[96, 234, 21], px:300, py:206, ps:.26, sx:362, sy:38, cls:[[232, 30, .45], [380, 92, .32]]};
+  const L = wide ? {pk:[560, 52], base:[380, 790], far:[[0, 150], [120, 118], [230, 146], [330, 124], [440, 150], [700, 120], [820, 140]], ber:[40, 330, 150], fork:[540, 190, 500, 238], arm:[[276, 238], [FW + 20, 244]], trees:[[30, 232, 1.1], [350, 226, 1], [455, 238, .9], [760, 236, 1.1]], f:[662, 690], fy:150, fw:24, lx:734, ly:214, ls:.5, nb:[210, 234, 30], px:614, py:210, ps:.27, sx:745, sy:44, cls:[[430, 40, .6], [700, 92, .5], [330, 26, .45]]}
+    : {pk:[300, 62], base:[176, 420], far:[[0, 150], [60, 128], [130, 146], [210, 132], [420, 130]], ber:[-14, 150, 162], fork:[264, 190, 246, 236], arm:[[104, 236], [420, 242]], trees:[], f:[322, 344], fy:150, fw:20, lx:377, ly:213, ls:.34, nb:[96, 234, 21], px:300, py:206, ps:.26, sx:362, sy:38, cls:[[232, 30, .45], [380, 92, .32]]};
   const pk = [L.pk[0] + dx, L.pk[1]], b0 = L.base[0] + dx, b1 = L.base[1] + dx, sl = (pk[0] - b0) / (200 - pk[1]), sr = (b1 - pk[0]) / (196 - pk[1]);
   const farR = '<path d="M-20,200 ' + L.far.map(([x, y]) => 'L' + (x + dx) + ',' + y).join(' ') + ' L' + (FW + 20) + ',200 Z" fill="' + P.far + '"/>' +
     L.far.slice(1, -1).filter((_, i) => i % 2 === 0).map(([x, y]) => '<path d="M' + (x + dx - 9) + ',' + (y + 9) + ' L' + (x + dx) + ',' + y + ' L' + (x + dx + 9) + ',' + (y + 9) + ' L' + (x + dx + 4) + ',' + (y + 7) + ' L' + (x + dx) + ',' + (y + 11) + ' L' + (x + dx - 4) + ',' + (y + 7) + ' Z" fill="' + P.farSnow + '" opacity=".9"/>').join('');
@@ -794,7 +826,7 @@ const heroScene = (w, wide, VW) => {
   const mead = '<defs><linearGradient id="md" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P.mead1 + '"/><stop offset="1" stop-color="' + P.mead2 + '"/></linearGradient></defs><path d="M-20,204 C' + FW * .3 + ',196 ' + FW * .65 + ',202 ' + (FW + 20) + ',198 L' + (FW + 20) + ',262 L-20,262 Z" fill="url(#md)"/>';
   // Bifurkacioni: lumi i hollë që zbret nga mali dhe ndahet në dy
   const fk = L.fork, s0 = [fk[0] + dx, fk[1]], s1 = [fk[2] + dx, fk[3]], A = L.arm;
-  const path = 'M' + s0[0] + ',' + (s0[1] - 22) + ' C' + (s0[0] + 10) + ',' + (s0[1] - 10) + ' ' + (s0[0] - 16) + ',' + s0[1] + ' ' + s0[0] + ',' + (s0[1] + 6) + ' S' + (s1[0] + 10) + ',' + (s1[1] - 6) + ' ' + s1[0] + ',' + s1[1] +
+  const path = 'M' + s0[0] + ',' + (s0[1] - 22) + ' C' + (s0[0] + 10) + ',' + (s0[1] - 12) + ' ' + s1[0] + ',' + (s0[1] - 10) + ' ' + s1[0] + ',' + s0[1] + ' L' + s1[0] + ',' + s1[1] +
     ' M' + s1[0] + ',' + s1[1] + ' C' + (s1[0] - 40) + ',' + (s1[1] + 10) + ' ' + (s1[0] - 70) + ',' + (s1[1] - 2) + ' ' + ((s1[0] + A[0][0]) / 2) + ',' + ((s1[1] + A[0][1]) / 2 + 4) + ' S' + (A[0][0] + 40) + ',' + (A[0][1] - 4) + ' ' + A[0][0] + ',' + A[0][1] +
     ' M' + s1[0] + ',' + s1[1] + ' C' + (s1[0] + 40) + ',' + (s1[1] + 12) + ' ' + (s1[0] + 70) + ',' + (s1[1] + 2) + ' ' + ((s1[0] + A[1][0]) / 2) + ',' + ((s1[1] + A[1][1]) / 2 + 6) + ' S' + (A[1][0] - 40) + ',' + (A[1][1] - 4) + ' ' + A[1][0] + ',' + A[1][1];
   const river = '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '" stroke="' + P.rivo + '" stroke-width="' + (wide ? 8 : 6.5) + '"/><path d="' + path + '" stroke="' + P.riv + '" stroke-width="' + (wide ? 5 : 4) + '"/><path class="flow" d="' + path + '" stroke="#fff" stroke-width="1.4" opacity=".85" stroke-dasharray="4 10"/></g>';
@@ -805,13 +837,16 @@ const heroScene = (w, wide, VW) => {
     '<g font-family="Baloo 2,Nunito,Arial Black,sans-serif" font-weight="800" font-size="' + nb[2] + '" letter-spacing="1" text-anchor="middle" textLength="' + nw + '" lengthAdjust="spacingAndGlyphs">' +
     '<text x="' + (nx + 1.5) + '" y="' + (nb[1] + 1.5) + '" fill="#1F2A44" opacity=".35" textLength="' + nw + '" lengthAdjust="spacingAndGlyphs">NEWBORN</text>' +
     '<text x="' + nx + '" y="' + nb[1] + '" fill="#FFD23F" stroke="#9A7210" stroke-width="' + (nb[2] / 14) + '" paint-order="stroke" textLength="' + nw + '" lengthAdjust="spacingAndGlyphs">NEWBORN</text></g>';
+  const tAt = ([x, y, s]) => roundTree(x + dx, y, s, P.t1, P.t2) + (snow ? '<g transform="translate(' + (x + dx) + ' ' + y + ') scale(' + s + ')" fill="#fff"><ellipse cx="0" cy="-34" rx="7" ry="3.5"/><ellipse cx="7" cy="-28" rx="5" ry="2.5"/><ellipse cx="-7" cy="-25" rx="5" ry="2.5"/></g>' : '');
+  const trB = (wide ? [[30, 202, .6], [92, 201, .55], [160, 202, .6], [228, 201, .55], [300, 202, .6], [372, 201, .55], [430, 202, .6], [590, 201, .55], [640, 202, .5], [790, 202, .6]] : [[16, 202, .5], [58, 201, .45], [104, 202, .5], [150, 201, .45], [196, 202, .5], [278, 201, .45], [398, 202, .5]]).map(tAt).join('');
+  const trF = (wide ? [[24, 224, .65], [470, 226, .6], [560, 224, .55], [800, 226, .65]] : [[124, 222, .55], [266, 224, .5], [394, 226, .55]]).map(tAt).join('');
   const tr = L.trees.map(([x, y, s]) => roundTree(x + dx, y, s, P.t1, P.t2) + (snow ? '<g transform="translate(' + (x + dx) + ' ' + y + ') scale(' + s + ')" fill="#fff"><ellipse cx="0" cy="-34" rx="7" ry="3.5"/><ellipse cx="7" cy="-28" rx="5" ry="2.5"/><ellipse cx="-7" cy="-25" rx="5" ry="2.5"/></g>' : '')).join('');
   const sky = w.day ? (w.k === 'clear' ? '<circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 34 : 24) + '" fill="#FFE9A8" opacity=".55"/><circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 22 : 15) + '" fill="#FFD25E"/>' : '')
     : '<g transform="translate(' + (L.sx + dx) + ' ' + L.sy + ')"><path d="M6,-18 A18,18 0 1 0 6,18 A14,14 0 1 1 6,-18 Z" fill="#FFF1B8"/></g>' + (w.k === 'clear' ? (wide ? [[420, 30], [470, 70], [520, 22], [690, 90], [790, 20], [380, 95]] : [[230, 14], [345, 70], [395, 96], [210, 56]]).map(([x, y], i) => '<circle cx="' + (x + dx) + '" cy="' + y + '" r="' + (1.2 + i % 2) + '" fill="#FFF7D6"/>').join('') : '');
   const clouds = '<g class="drift">' + L.cls.map(([x, y, s]) => softCloud(x + dx, y, s * (w.k === 'clear' ? 1 : 1.25), P.cl)).join('') + '</g>' + (w.k !== 'clear' ? softCloud(L.pk[0] + dx - 40, L.pk[1] + 10, wide ? .7 : .5, P.cl) : '');
-  return sky + clouds + farR + lj + ber + mead + river + roadG(w, FW, wide, dx) + bridgeG(s0, s1, 207, nt, snow) + tr + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + newborn +
+  return sky + clouds + farR + lj + ber + mead + trB + river + roadG(w, FW, wide, dx) + bridgeG([s1[0], 0], s1, 207, nt, snow, wide) + tr + trF + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + lakeG((wide ? 190 : 62) + dx, wide ? 238 : 236, wide ? 92 : 50, wide ? 13 : 11, nt, snow) + flockG(w, wide, dx) +
     '<ellipse cx="' + (L.px + dx) + '" cy="' + (L.py + 24 * L.ps / .22) + '" rx="' + 16 * L.ps / .22 + '" ry="3" fill="#1F2A44" opacity=".12"/>' + pikaWx(L.px + dx, L.py, L.ps, w) +
-    lifeG(w, FW, wide, sea) +
+    lifeG(w, FW, wide, sea) + (festToday() && !(w.bed && !w.day) ? festG(FW, wide, !w.day) : '') +
     (w.k === 'fog' ? '<rect width="' + FW + '" height="260" fill="#fff" opacity=".4"/>' : '') +
     (wet ? rainG(FW, 250, Math.round(FW / 12), 'wxr') : '') + (snow ? rainG(FW, 250, Math.round(FW / 15), 'wxs') : '');
 };
@@ -845,7 +880,7 @@ const heroInner = () => {
     (G.kids.length > 1 || (kid && kid.name) ? '<span class="kidb">' + avatar(kid, 34) + '</span>' : '') +
     '<button class="parentb" data-go="prindi">' + I.lock + 'Për prindin</button></div>' +
     '<div class="hstage"><svg class="sc" viewBox="0 0 ' + VW + ' 250" preserveAspectRatio="xMidYMax meet" style="height:' + Math.round(th) + 'px;--fw:' + VW + 'px" aria-hidden="true">' + heroScene(w, wide, VW) + '</svg>' +
-    (() => { const q = !w.bed || w.day ? rutAsk() : null; if (!q) return ''; const L = wide ? [614, 210] : [300, 206], dx = (VW - base) / 2; return '<button class="pbub" id="pbub" style="left:' + ((L[0] + dx - 14) / VW * 100) + '%;top:' + ((L[1] - 34) / 250 * 100) + '%">' + q + '</button>'; })() +
+    (() => { const fe = festToday(), q = fe && !(w.bed && !w.day) ? '🎉 Sot: ' + fe[2].split(',')[0] + '!' : (!w.bed || w.day ? rutAsk() : null); if (!q) return ''; const L = wide ? [614, 210] : [300, 206], dx = (VW - base) / 2; return '<button class="pbub" id="pbub"' + (fe ? ' data-fest="' + FEST.indexOf(fe) + '"' : '') + ' style="left:' + ((L[0] + dx - 14) / VW * 100) + '%;top:' + ((L[1] - 34) / 250 * 100) + '%">' + q + '</button>'; })() +
     '<div class="t"><h1>Pika</h1><p>' + (kid && kid.name ? 'Përshëndetje, ' + esc(kid.name) + '!' : 'Ngjyros, vizato, dëgjo dhe mëso') + '</p>' + (lbl ? '<p class="wxl">' + lbl + '</p>' : '') + '</div></div>';
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
@@ -927,7 +962,7 @@ const draw = () => {
   let col = cols[0], size = 1, mode = 'pen', sticker = STICKERS[0], hue = 0;
   const strokes = [];
   app.innerHTML = bar('Vizato', 'home',
-    '<button class="ib" id="gal" aria-label="Galeria">' + I.pics + '</button><button class="ib" id="undo" aria-label="Kthe">' + I.undo + '</button><button class="ib" id="clr" aria-label="Fshi">' + I.trash + '</button><button class="ib" id="sv" aria-label="Ruaje">' + I.save + '</button>') +
+    '<button class="ib" id="gal" aria-label="Galeria">' + I.pics + '</button><button class="ib" id="undo" aria-label="Kthe">' + I.undo + '</button><button class="ib" id="clr" aria-label="Fshi">' + I.trash + '</button><button class="ib" id="sv" aria-label="Ruaje">' + I.save + '</button><button class="ib" id="dprt" aria-label="Printo">' + I.print + '</button>') +
     '<div class="tools">' + [1, 2, 3].map(n => '<button class="ib sz' + (n === 1 ? ' on' : '') + '" data-s="' + n + '" aria-label="Madhësia ' + n + '"><span class="dot" style="width:' + (n * 8) + 'px;height:' + (n * 8) + 'px"></span></button>').join('') +
     '<button class="ib md" data-m="eraser" aria-label="Goma">' + I.eraser + '</button>' +
     '<button class="ib md" data-m="rainbow" aria-label="Furça ylber">' + I.rainbow + (open('rainbow') ? '' : lk()) + '</button>' +
@@ -976,6 +1011,7 @@ const draw = () => {
   });
   app.querySelector('#undo').onclick = () => { strokes.pop(); redraw(); };
   app.querySelector('#clr').onclick = () => { strokes.length = 0; redraw(); };
+  app.querySelector('#dprt').onclick = () => { if (!strokes.length) return toast('Vizato diçka së pari'); const c = document.createElement('canvas'), s2 = 1400 / Math.max(W, H); c.width = W * s2; c.height = H * s2; const x2 = c.getContext('2d'); x2.fillStyle = '#fff'; x2.fillRect(0, 0, c.width, c.height); x2.drawImage(cv, 0, 0, c.width, c.height); printOut('<img src="' + c.toDataURL('image/png') + '" alt="Vizatimi im" style="width:100%;height:auto">', 'Vizatimi im'); };
   app.querySelector('#sv').onclick = () => { if (!strokes.length) return toast('Vizato diçka së pari'); const c = document.createElement('canvas'), s = 900 / Math.max(W, H); c.width = W * s; c.height = H * s; c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); addGallery(c.toDataURL('image/jpeg', .85)); };
   app.querySelector('#gal').onclick = () => go('galeria');
 };
@@ -2154,7 +2190,8 @@ const ATD = [
     ['Kompleksi Memorial Adem Jashari', '🕊️', 'Prekaz', ['Është vend kujtimi për Adem Jasharin dhe familjen e tij.', 'Ata dhanë jetën për lirinë e Kosovës.', 'Çdo vit e vizitojnë shumë njerëz nga e gjithë bota.'], 'Aty flasim me zë të ulët dhe me respekt.'],
     ['Ulpiana', '🏛️', 'Pranë Graçanicës', ['Është një qytet i lashtë, rreth 2 000 vjeç.', 'Sot shihen themelet e shtëpive dhe rrugët e vjetra.', 'Arkeologët gërmojnë aty dhe gjejnë sende të vjetra.'], 'Imagjino si jetonin fëmijët këtu shumë kohë më parë.'],
     ['Kalaja e Novobërdës', '🏰', 'Novobërdë', ['Është kala e vjetër mbi një kodër.', 'Dikur aty kishte miniera të njohura argjendi.', 'Muret e saj janë prej guri dhe shumë të trasha.'], 'Prek muret e gurta dhe shiko pamjen përreth.']
-  ]],
+  ],
+    ['Qeni i Sharrit', '🐕', 'Malet e Sharrit', ['Është qen i madh dhe i fortë, me qime të dendura gri ose kafe.', 'Për shekuj ka ruajtur kopetë e deleve në malet e Sharrit nga ujqit dhe arinjtë.', 'Është besnik dhe i butë me familjen e vet, por trim kur e mbron kopenë.'], 'Në fshatrat e Sharrit kërko qentë që rrinë pranë deleve.']],
   ['shqiperia', 'Shqipëria', '🇦🇱', '#D9433B', [
     ['Berati', '🏘️', 'Berat', ['Quhet «qyteti i një mbi një dritareve».', 'Shtëpitë e bardha ngjiten njëra mbi tjetrën në kodër.', 'Është në listën e trashëgimisë botërore të UNESCO-s.'], 'Numëro dritaret e shtëpive në lagjen Mangalem!'],
     ['Gjirokastra', '🪨', 'Gjirokastër', ['Quhet «qyteti i gurtë».', 'Edhe çatitë e shtëpive janë prej guri.', 'Mbi qytet ngrihet një kala e madhe.'], 'Ec nëpër rrugët me kalldrëm dhe shiko çatitë e gurta.'],
@@ -3275,7 +3312,7 @@ const parent = tab => {
       '<section class="prow"><h3>Galeria e ' + esc(kidName(kid)) + '</h3><p>' + S.gallery.length + ' vizatime të ruajtura.</p><button class="pill" id="clrG">Fshi galerinë</button></section>' +
       '<section class="prow"><h3>Moti në faqen kryesore</h3><p>' + (G.wxOn ? '<b>Aktiv.</b> Pika tregon motin e vërtetë aty ku jeni: shi, borë, diell, re, ditë dhe natë.' : 'Pika mund të tregojë motin e vërtetë aty ku jeni: kur bie shi, bie shi edhe te Pika; kur bie borë, zbardhet livadhi.') + ' Për këtë përdoret vendndodhja e përafërt e pajisjes (vetëm qyteti) dhe interneti. Vendndodhja nuk ruhet dhe dërgohet vetëm te shërbimi i motit Open-Meteo.</p>' +
         (G.wxOn ? '<button class="pill" id="wxnow">Rifresko motin</button> <button class="pill" id="wxoff">Çaktivizo</button>' : '<button class="pill main" id="wxon">Aktivizo motin e vërtetë</button>') + '<p class="wxm" id="wxm" aria-live="polite">' + (G.wxOn && G.wx ? 'Tani: ' + WXT[G.wx.k][1].toLowerCase() + ', ' + G.wx.t + '° (' + (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(G.wx.at)) + ')' : '') + '</p>' +
-        '<p style="margin:10px 0 6px">Shiko si duket:</p><div class="wxpv">' + [['spring', 1, '🌸'], ['summer', 1, '🦋'], ['autumn', 1, '🍂'], ['clear', 1, '☀️'], ['hot', 1, '😎'], ['cloudy', 1, '☁️'], ['rain', 1, '🌧️'], ['snow', 1, '❄️'], ['fog', 1, '🌫️'], ['clear', 0, '🌙']].map(([k, d, e]) => '<button class="pill" data-wxp="' + k + '-' + d + '" aria-label="' + ({hot:'Vapë', spring:'Pranverë', summer:'Verë', autumn:'Vjeshtë'}[k] || (d ? WXT[k][1] : 'Natë')) + '">' + e + '</button>').join('') + '</div></section>' +
+        '<p style="margin:10px 0 6px">Shiko si duket:</p><div class="wxpv">' + [['fest', 1, '🎉'], ['newyear', 0, '🎆'], ['spring', 1, '🌸'], ['summer', 1, '🦋'], ['autumn', 1, '🍂'], ['clear', 1, '☀️'], ['hot', 1, '😎'], ['cloudy', 1, '☁️'], ['rain', 1, '🌧️'], ['snow', 1, '❄️'], ['fog', 1, '🌫️'], ['clear', 0, '🌙']].map(([k, d, e]) => '<button class="pill" data-wxp="' + k + '-' + d + '" aria-label="' + ({hot:'Vapë', spring:'Pranverë', summer:'Verë', autumn:'Vjeshtë', fest:'Festë', newyear:'Viti i Ri'}[k] || (d ? WXT[k][1] : 'Natë')) + '">' + e + '</button>').join('') + '</div></section>' +
       '<section class="prow"><h3>Mbaje fëmijën brenda aplikacionit</h3><p><b>Android:</b> hap Cilësimet e telefonit → Siguria → «Mbërthimi i aplikacionit» (në anglisht «App pinning» ose «Pin app») dhe ndize. Pastaj hap Pikën, shko te aplikacionet e fundit, prek ikonën e Pikës sipër dhe zgjidh «Mbërthe». Për ta liruar, mbaj njëkohësisht butonat Prapa dhe Përmbledhje, ose rrëshqit lart dhe mbaje gishtin. Emrat e menyve ndryshojnë pak sipas markës së telefonit.</p><p><b>iPhone dhe iPad:</b> Cilësimet → Qasshmëria → «Qasja e udhëhequr» (Guided Access). Pastaj, brenda Pikës, shtyp tri herë butonin anësor.</p></section>' +
       '<section class="prow"><h3>Privatësia</h3><p>Pika nuk ka reklama, nuk mbledh të dhëna dhe punon pa internet. Emrat e fëmijëve, koha e lojës dhe vizatimet ruhen vetëm në këtë pajisje.</p><p><a href="privatesia.html" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Lexo politikën e plotë të privatësisë</a></p></section>';
   }
@@ -3311,7 +3348,7 @@ const parent = tab => {
   on('wxon', () => { G.wxOn = true; save(); wxGo(); });
   on('wxnow', wxGo);
   on('wxoff', () => { G.wxOn = false; G.wx = null; save(); re(); });
-  W.querySelectorAll('[data-wxp]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.wxp.split('-'); WXP = k === 'hot' ? {k:'clear', day:true, t:32, live:false} : ['spring', 'summer', 'autumn'].includes(k) ? {k:'clear', day:true, live:false, season:k} : {k, day:d === '1', live:false}; go('home'); setTimeout(() => addEventListener('hashchange', () => { WXP = null; }, {once:true}), 400); });
+  W.querySelectorAll('[data-wxp]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.wxp.split('-'); WXP = k === 'fest' ? {k:'clear', day:true, live:false, fest:FEST.length - 1} : k === 'newyear' ? {k:'clear', day:false, bed:false, live:false, fest:0} : k === 'hot' ? {k:'clear', day:true, t:32, live:false} : ['spring', 'summer', 'autumn'].includes(k) ? {k:'clear', day:true, live:false, season:k} : {k, day:d === '1', live:false}; go('home'); setTimeout(() => addEventListener('hashchange', () => { WXP = null; }, {once:true}), 400); });
   on('clrG', () => ask('Të fshihen të gjitha vizatimet?', 'Fshiji', () => { S.gallery = []; save(); re(); }));
 };
 
@@ -3550,7 +3587,7 @@ document.addEventListener('click', e => {
   setTimeout(() => { g.classList.remove('pop'); g.classList.add('fall'); note(72, 0, .15, 'xylo'); }, 420);
   setTimeout(() => { sp.remove(); g.classList.remove('fall', 'busy'); happy(); }, 1500);
 });
-document.addEventListener('click', e => { if (e.target.closest('#pbub')) { audio(); routine(); } });
+document.addEventListener('click', e => { const b = e.target.closest('#pbub'); if (b) { audio(); if (b.dataset.fest) go('enciklopedi-festat-' + b.dataset.fest); else routine(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { audio(); go(b.dataset.go); } });
 addEventListener('hashchange', route);
 route();
