@@ -2,6 +2,9 @@
 <html lang="sq">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Pika – lojëra për fëmijë</title>
 <meta name="claude:search" content="Aplikacion shqip për fëmijë 1 deri 7 vjeç me personazhin Pika, një pikë shiu. Fëmija ngjyros figura, vizaton lirshëm, dëgjon ninulla me kohëmatës gjumi, luan ksilofon, lexon përralla me figura, luan kujtesë, puzzle e labirint, zbulon pse bie shiu dhe mëson alfabetin shqip, numrat e 148 fjalë shqip me përkthim në gjermanisht, anglisht, italisht, frëngjisht, suedisht e norvegjisht, për fëmijët e diasporës. Ngjyra të buta pastel, butona të mëdhenj dhe një kënd i mbrojtur për prindin.">
@@ -386,6 +389,7 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 @keyframes ppop{0%{transform:scale(1);opacity:1}40%{transform:scale(1.15,.85)}100%{transform:scale(.1);opacity:0}}
 @keyframes pfall{0%{transform:translateY(-240px);opacity:1}62%{transform:translateY(0) scale(1.12,.86)}78%{transform:translateY(-12px) scale(.95,1.06)}100%{transform:translateY(0) scale(1)}}
 .spl{animation:spl .8s ease-out forwards}@keyframes spl{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 30px));opacity:0}}
+.ver{text-align:center;color:var(--soft);font-size:12px;margin:18px 0 4px}
 .rip{animation:rip 3s ease-in-out infinite}@keyframes rip{0%,100%{opacity:.25}50%{opacity:.8}}
 .conf{transform:translate(var(--x),-10px);animation:conf 5s linear infinite}@keyframes conf{0%{transform:translate(var(--x),-10px) rotate(0)}100%{transform:translate(calc(var(--x) + 20px),250px) rotate(540deg)}}
 .bln{transform:translate(var(--x),260px);animation:bln 9s linear infinite}@keyframes bln{0%{transform:translate(var(--x),260px)}50%{transform:translate(calc(var(--x) - 10px),130px)}100%{transform:translate(var(--x),-30px)}}
@@ -885,6 +889,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
+const PIKA_VER = '20.12.2026 15:18';
 const home = () => {
   if (S.level === 'small') return homeSmall();
   const tiles = TILES.filter(t => !(t.big && S.level === 'small') && !S.off[t.h]), kid = kidOf(G.cur);
@@ -894,7 +899,7 @@ const home = () => {
       '<button class="tday" style="background:#FFE3D9" data-go="enciklopedi-festat-' + nf.i + '"><span>' + nf.f[3] + '</span><b>' + (nf.n === 0 ? 'Sot festë!' : 'Festa') + '</b><small>' + (nf.n === 0 ? esc(nf.f[2]) : nf.n === 1 ? 'nesër' : 'pas ' + nf.n + ' ditësh') + '</small></button>' +
       '<button class="tday" style="background:#DFF5E6" data-go="mire"><span>' + dd[1][0] + '</span><b>Vepra e mirë</b><small>' + (dn ? '⭐ e bëre' : 'e sotme') + '</small></button>' +
       '<button class="tday" style="background:#E6EEFF" id="qd"><span>🤔</span><b>Pyetja</b><small>e ditës</small></button></div></section>'; })() +
-    '<div class="hgrid">' + HGROUPS.map(g => { const ts = g[2].map(h => tiles.find(t => t.h === h)).filter(Boolean); return ts.length ? '<section class="hgroup"><h3>' + g[0] + ' ' + g[1] + '</h3><div class="tiles">' + ts.map(t => '<button class="tile" style="background:' + t.c + (t.ink ? ';color:' + t.ink : '') + '" data-go="' + t.h + '">' + t.svg + '<b>' + t.t + '</b></button>').join('') + '</div></section>' : ''; }).join('') + '</div></main>';
+    '<div class="hgrid">' + HGROUPS.map(g => { const ts = g[2].map(h => tiles.find(t => t.h === h)).filter(Boolean); return ts.length ? '<section class="hgroup"><h3>' + g[0] + ' ' + g[1] + '</h3><div class="tiles">' + ts.map(t => '<button class="tile" style="background:' + t.c + (t.ink ? ';color:' + t.ink : '') + '" data-go="' + t.h + '">' + t.svg + '<b>' + t.t + '</b></button>').join('') + '</div></section>' : ''; }).join('') + '</div><p class="ver">Versioni ' + PIKA_VER + '</p></main>';
   const qd = app.querySelector('#qd'); if (qd) qd.onclick = () => { const q = qOfDay(); const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div class="box" role="dialog" aria-label="Pyetja e ditës"><div style="font-size:56px">🤔</div><h3>' + esc(q[0]) + '</h3><p id="qa" hidden style="font-size:18px">' + esc(q[1]) + '</p><button class="pill main" id="qb">Shiko përgjigjen</button><button class="pill" id="qc">Mbyll</button></div>'; document.body.appendChild(m); m.querySelector('#qb').onclick = () => { m.querySelector('#qa').hidden = false; m.querySelector('#qb').remove(); happy(); }; m.querySelector('#qc').onclick = () => m.remove(); };
 };
 const bar = (title, back = 'home', extra = '') => '<div class="bar' + (extra.split('<button').length > 3 ? ' tight' : '') + '"><button class="ib" data-go="' + back + '" aria-label="Kthehu">' + I.back + '</button><h2>' + title + '</h2>' + extra + '</div>';
