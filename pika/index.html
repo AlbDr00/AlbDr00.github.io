@@ -346,6 +346,7 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 .hero.night h1,.hero.night .t p:not(.wxl){color:#fff}
 .pyawn{animation:pyawn 2.6s ease forwards}.pzz{opacity:0;animation:pzz 2.6s ease forwards}@keyframes pyawn{0%,72%{opacity:1}100%{opacity:0}}@keyframes pzz{0%,72%{opacity:0}100%{opacity:1}}
 .zzz text{animation:zf 3s ease-in-out infinite}.zzz text:nth-child(2){animation-delay:.5s}.zzz text:nth-child(3){animation-delay:1s}@keyframes zf{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.cct{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(16px,4.4vw,21px)!important;line-height:1.15;text-align:center}.cct i{font-style:normal;font-size:26px;line-height:1}
 .wxpv{display:flex;flex-wrap:wrap;gap:8px}.wxpv .pill{font-size:22px;padding:6px 14px;width:auto!important;flex:0 0 auto;min-width:0}.wxm{min-height:20px;font-weight:700;color:#2E7D4F;margin:6px 0 0}
 .wxr path{stroke:#DCE8F3;stroke-width:2;stroke-linecap:round;animation:wxr .8s linear infinite}
 .wxs circle{fill:#fff;opacity:.95;animation:wxs 4s linear infinite}
@@ -361,6 +362,17 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 @keyframes pki{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes pkh{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}@keyframes pkr{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-1px)}}
 @keyframes pkc{0%,100%{transform:translateX(0)}25%{transform:translateX(-.8px)}75%{transform:translateX(.8px)}}@keyframes pks{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.98)}}
 @media (prefers-reduced-motion:reduce){.pka,.pbub{animation:none}}
+.drift{animation:drift 40s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
+.flow{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}
+.fwave{animation:fwave 2.4s ease-in-out infinite;transform-box:view-box}@keyframes fwave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(3deg) scaleX(.96)}}
+.birds path{animation:bird 26s linear infinite}.birds .bd2{animation-duration:31s;animation-delay:-6s}@keyframes bird{from{translate:-40px 0}to{translate:120vw -14px}}
+.bfly{transform:translate(var(--x),var(--y));animation:bfly 7s ease-in-out infinite}.bf1{animation-duration:9s;animation-delay:-3s}.bf2{animation-duration:8s;animation-delay:-5s}
+.bfly ellipse{transform-box:fill-box;transform-origin:center;animation:flap .25s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleX(.3)}}
+@keyframes bfly{0%,100%{transform:translate(var(--x),var(--y))}25%{transform:translate(calc(var(--x) + 18px),calc(var(--y) - 14px))}50%{transform:translate(calc(var(--x) + 30px),calc(var(--y) - 4px))}75%{transform:translate(calc(var(--x) + 10px),calc(var(--y) - 18px))}}
+.leaf{transform:translate(var(--x),90px);animation:leaf 9s linear infinite}.lf1{animation-duration:11s}.lf2{animation-duration:8s}.lf3{animation-duration:12s}
+@keyframes leaf{0%{transform:translate(var(--x),90px) rotate(0);opacity:0}10%{opacity:1}50%{transform:translate(calc(var(--x) + 26px),165px) rotate(200deg)}100%{transform:translate(calc(var(--x) + 8px),240px) rotate(420deg);opacity:.2}}
+.ffly{animation:ffly 2.4s ease-in-out infinite alternate}@keyframes ffly{from{opacity:.15}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.drift,.flow,.fwave,.birds path,.bfly,.bfly ellipse,.leaf,.ffly{animation:none}}
 </style>
 
 <div id="app"></div>
@@ -467,13 +479,7 @@ let silentEl = null;
 const unlock = () => {
   const a = audio(); if (!a) return;
   try { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch (e) {}
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  if (!silentEl && !navigator.audioSession) {
-    const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
-    silentEl = new Audio(URL.createObjectURL(new Blob([buf], {type:'audio/wav'}))); silentEl.loop = true; silentEl.setAttribute('playsinline', '');
-    silentEl.play().catch(() => { silentEl = null; });
-  }
+  try { if (navigator.audioSession && !LP) navigator.audioSession.type = 'ambient'; } catch (e) {}
   if (a.state === 'running') ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => removeEventListener(ev, unlock, true));
 };
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, true));
@@ -716,11 +722,25 @@ const pikaWx = (x, y, s, w) => {
   const mode = bed ? 'pk-sleep' : w.k === 'snow' ? 'pk-cold' : (w.k === 'rain' || w.k === 'storm') ? 'pk-rain' : hot ? 'pk-hot' : 'pk-idle';
   return '<g class="pka ' + mode + '" style="transform-origin:' + x + 'px ' + (y + 120 * s) + 'px">' + back + pk + front + '</g>';
 };
+const seasonOf = () => { const m = new Date().getMonth(); return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter'; };
+const lifeG = (w, FW, wide, sea) => {
+  let o = '';
+  const calm = w.k === 'clear' || w.k === 'cloudy';
+  if (w.day && calm && sea !== 'winter') o += '<g class="birds" fill="none" stroke="#3A4A63" stroke-width="1.6" stroke-linecap="round"><path class="bd1" d="M0,0 q5,-5 10,0 q5,-5 10,0" transform="translate(-30 ' + (wide ? 70 : 64) + ')"/><path class="bd2" d="M0,0 q4,-4 8,0 q4,-4 8,0" transform="translate(-60 ' + (wide ? 92 : 80) + ')"/></g>';
+  if (w.day && calm && (sea === 'spring' || sea === 'summer')) o += [[.42, 200], [.7, 212], [.2, 214]].map(([f, y], i) => '<g class="bfly bf' + i + '" style="--x:' + Math.round(FW * f) + 'px;--y:' + y + 'px"><ellipse cx="-3" cy="0" rx="3.2" ry="4.4" fill="' + ['#FFD04D', '#F49AB0', '#7CC6F2'][i] + '"/><ellipse cx="3" cy="0" rx="3.2" ry="4.4" fill="' + ['#FFD04D', '#F49AB0', '#7CC6F2'][i] + '"/><rect x="-.6" y="-3" width="1.2" height="6" fill="#1F2A44"/></g>').join('');
+  if (sea === 'autumn' && w.k !== 'snow') { const lc = ['#E8954A', '#D9643A', '#F2B45C', '#C9822E'];
+    o += Array.from({length:wide ? 14 : 8}, (_, i) => '<path class="leaf lf' + (i % 4) + '" style="--x:' + Math.round((i * 97 + 40) % FW) + 'px;animation-delay:-' + (i * 1.3) % 9 + 's" d="M0,-4 C3,-3 4,1 0,4 C-4,1 -3,-3 0,-4 Z" fill="' + lc[i % 4] + '"/>').join('') +
+      Array.from({length:wide ? 18 : 10}, (_, i) => '<ellipse cx="' + Math.round((i * 61 + 15) % FW) + '" cy="' + (220 + (i * 7) % 26) + '" rx="3" ry="1.6" fill="' + lc[i % 4] + '" transform="rotate(' + (i * 37 % 180) + ' ' + Math.round((i * 61 + 15) % FW) + ' ' + (220 + (i * 7) % 26) + ')"/>').join(''); }
+  if (!w.day && sea === 'summer' && calm) o += Array.from({length:6}, (_, i) => '<circle class="ffly" style="animation-delay:-' + i * .7 + 's" cx="' + Math.round((i * 71 + 30) % FW) + '" cy="' + (205 + (i * 9) % 30) + '" r="1.8" fill="#FFF3A0"/>').join('');
+  return o;
+};
 const heroScene = (w, wide, VW) => {
   const W = wide ? 800 : 400, FW = VW || W, dx = (FW - W) / 2, snow = w.k === 'snow', wet = w.k === 'rain' || w.k === 'storm', nt = !w.day;
   const P = nt ? {far:'#3A4A6E', farSnow:'#7D8BA8', mt1:'#2F5A4E', mt2:'#3E6E5C', tree:'#244A3E', hill:'#3B6656', mead1:'#36604F', mead2:'#2C5244', riv:'#4F84BF', rivo:'#2E5C8F', cl:'#55647F', t1:'#2F5E48', t2:'#3B6E55', house:'#8E9BB3', roof:'#6B3C2A', win:'#F6D77A'}
     : snow ? {far:'#C3CEDC', farSnow:'#FFFFFF', mt1:'#C9D8D2', mt2:'#E3ECEA', tree:'#8FA9A0', hill:'#E6EEF3', mead1:'#F3F7FA', mead2:'#E6EEF4', riv:'#9DCFEE', rivo:'#6FA9D6', cl:'#FFFFFF', t1:'#B9CCC4', t2:'#D5E2DD', house:'#FFFFFF', roof:'#A45A3A', win:'#4A5A70'}
     : {far:wet ? '#B3BFCC' : '#C3D0DD', farSnow:'#F4F8FB', mt1:wet ? '#5E8F6A' : '#5FA16E', mt2:wet ? '#9BB99E' : '#A6CEA0', tree:wet ? '#4D7A58' : '#4E8B5C', hill:wet ? '#A9C6A3' : '#B9DAB0', mead1:wet ? '#C3D9BC' : '#D3EBC9', mead2:wet ? '#B5CFAD' : '#C2E0B6', riv:'#6CB8EA', rivo:'#3E8FC7', cl:wet ? '#D7DEE6' : '#FFFFFF', t1:wet ? '#6E9E74' : '#74B97E', t2:wet ? '#8AB28C' : '#93CF96', house:'#FFFFFF', roof:'#C0563A', win:'#4A5A70'};
+  const sea = w.season || seasonOf();
+  if (!nt && !snow) { if (sea === 'autumn') { P.t1 = '#E08E45'; P.t2 = '#F0B45A'; } else if (sea === 'spring') { P.t1 = '#7FBF7F'; P.t2 = '#F7B6C8'; } else if (sea === 'winter') { P.t1 = '#7D9C88'; P.t2 = '#93B09D'; } }
   const L = wide ? {pk:[560, 52], base:[380, 790], far:[[0, 150], [120, 118], [230, 146], [330, 124], [440, 150], [700, 120], [820, 140]], ber:[40, 330, 150], fork:[520, 196, 470, 214], arm:[[-20, 230], [FW + 20, 238]], trees:[[30, 232, 1.1], [350, 226, 1], [455, 238, .9], [760, 236, 1.1]], f:[662, 690], fy:150, fw:24, lx:734, ly:214, ls:.5, nb:[210, 234, 30], px:614, py:210, ps:.27, sx:745, sy:44, cls:[[430, 40, .6], [700, 92, .5], [330, 26, .45]]}
     : {pk:[300, 62], base:[176, 420], far:[[0, 150], [60, 128], [130, 146], [210, 132], [420, 130]], ber:[-14, 150, 162], fork:[262, 196, 236, 212], arm:[[-20, 228], [420, 236]], trees:[[172, 228, .9]], f:[322, 344], fy:150, fw:20, lx:377, ly:213, ls:.34, nb:[96, 234, 21], px:300, py:206, ps:.26, sx:362, sy:38, cls:[[232, 30, .45], [380, 92, .32]]};
   const pk = [L.pk[0] + dx, L.pk[1]], b0 = L.base[0] + dx, b1 = L.base[1] + dx, sl = (pk[0] - b0) / (200 - pk[1]), sr = (b1 - pk[0]) / (196 - pk[1]);
@@ -745,9 +765,9 @@ const heroScene = (w, wide, VW) => {
   const path = 'M' + s0[0] + ',' + (s0[1] - 22) + ' C' + (s0[0] + 10) + ',' + (s0[1] - 10) + ' ' + (s0[0] - 16) + ',' + s0[1] + ' ' + s0[0] + ',' + (s0[1] + 6) + ' S' + (s1[0] + 10) + ',' + (s1[1] - 6) + ' ' + s1[0] + ',' + s1[1] +
     ' M' + s1[0] + ',' + s1[1] + ' C' + (s1[0] - 40) + ',' + (s1[1] + 10) + ' ' + (s1[0] - 70) + ',' + (s1[1] - 2) + ' ' + ((s1[0] + A[0][0]) / 2) + ',' + ((s1[1] + A[0][1]) / 2 + 4) + ' S' + (A[0][0] + 40) + ',' + (A[0][1] - 4) + ' ' + A[0][0] + ',' + A[0][1] +
     ' M' + s1[0] + ',' + s1[1] + ' C' + (s1[0] + 40) + ',' + (s1[1] + 12) + ' ' + (s1[0] + 70) + ',' + (s1[1] + 2) + ' ' + ((s1[0] + A[1][0]) / 2) + ',' + ((s1[1] + A[1][1]) / 2 + 6) + ' S' + (A[1][0] - 40) + ',' + (A[1][1] - 4) + ' ' + A[1][0] + ',' + A[1][1];
-  const river = '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '" stroke="' + P.rivo + '" stroke-width="' + (wide ? 8 : 6.5) + '"/><path d="' + path + '" stroke="' + P.riv + '" stroke-width="' + (wide ? 5 : 4) + '"/><path d="' + path + '" stroke="#fff" stroke-width="1" opacity=".7"/></g>';
+  const river = '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '" stroke="' + P.rivo + '" stroke-width="' + (wide ? 8 : 6.5) + '"/><path d="' + path + '" stroke="' + P.riv + '" stroke-width="' + (wide ? 5 : 4) + '"/><path class="flow" d="' + path + '" stroke="#fff" stroke-width="1.4" opacity=".85" stroke-dasharray="4 10"/></g>';
   // flamujt, Lidhja, NEWBORN, pemët
-  const flags = L.f.map((x, i) => { x += dx; return '<rect x="' + (x - 1.2) + '" y="' + L.fy + '" width="2.4" height="' + (214 - L.fy) + '" rx="1.2" fill="#9AA6B5"/><circle cx="' + x + '" cy="' + (L.fy - .5) + '" r="2.2" fill="#F2C94C"/>' + (i ? flagKS(x + 1.2, L.fy + 1, L.fw) : flagAL(x + 1.2, L.fy + 1, L.fw)); }).join('');
+  const flags = L.f.map((x, i) => { x += dx; return '<rect x="' + (x - 1.2) + '" y="' + L.fy + '" width="2.4" height="' + (214 - L.fy) + '" rx="1.2" fill="#9AA6B5"/><circle cx="' + x + '" cy="' + (L.fy - .5) + '" r="2.2" fill="#F2C94C"/>' + '<g class="fwave" style="transform-origin:' + (x + 1.2) + 'px ' + (L.fy + 1) + 'px">' + (i ? flagKS(x + 1.2, L.fy + 1, L.fw) : flagAL(x + 1.2, L.fy + 1, L.fw)) + '</g>'; }).join('');
   const nb = L.nb, nx = nb[0] + dx, nw = nb[2] * 5.1;
   const newborn = '<rect x="' + (nx - nw / 2 - 4) + '" y="' + (nb[1] + 1) + '" width="' + (nw + 8) + '" height="' + (nb[2] * .28) + '" rx="2" fill="#AEB7C2"/>' +
     '<g font-family="Baloo 2,Nunito,Arial Black,sans-serif" font-weight="800" font-size="' + nb[2] + '" letter-spacing="1" text-anchor="middle" textLength="' + nw + '" lengthAdjust="spacingAndGlyphs">' +
@@ -756,9 +776,10 @@ const heroScene = (w, wide, VW) => {
   const tr = L.trees.map(([x, y, s]) => roundTree(x + dx, y, s, P.t1, P.t2) + (snow ? '<g transform="translate(' + (x + dx) + ' ' + y + ') scale(' + s + ')" fill="#fff"><ellipse cx="0" cy="-34" rx="7" ry="3.5"/><ellipse cx="7" cy="-28" rx="5" ry="2.5"/><ellipse cx="-7" cy="-25" rx="5" ry="2.5"/></g>' : '')).join('');
   const sky = w.day ? (w.k === 'clear' ? '<circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 34 : 24) + '" fill="#FFE9A8" opacity=".55"/><circle cx="' + (L.sx + dx) + '" cy="' + L.sy + '" r="' + (wide ? 22 : 15) + '" fill="#FFD25E"/>' : '')
     : '<g transform="translate(' + (L.sx + dx) + ' ' + L.sy + ')"><path d="M6,-18 A18,18 0 1 0 6,18 A14,14 0 1 1 6,-18 Z" fill="#FFF1B8"/></g>' + (w.k === 'clear' ? (wide ? [[420, 30], [470, 70], [520, 22], [690, 90], [790, 20], [380, 95]] : [[230, 14], [345, 70], [395, 96], [210, 56]]).map(([x, y], i) => '<circle cx="' + (x + dx) + '" cy="' + y + '" r="' + (1.2 + i % 2) + '" fill="#FFF7D6"/>').join('') : '');
-  const clouds = L.cls.map(([x, y, s]) => softCloud(x + dx, y, s * (w.k === 'clear' ? 1 : 1.25), P.cl)).join('') + (w.k !== 'clear' ? softCloud(L.pk[0] + dx - 40, L.pk[1] + 10, wide ? .7 : .5, P.cl) : '');
+  const clouds = '<g class="drift">' + L.cls.map(([x, y, s]) => softCloud(x + dx, y, s * (w.k === 'clear' ? 1 : 1.25), P.cl)).join('') + '</g>' + (w.k !== 'clear' ? softCloud(L.pk[0] + dx - 40, L.pk[1] + 10, wide ? .7 : .5, P.cl) : '');
   return sky + clouds + farR + lj + ber + mead + river + tr + lidhjaG(L.lx + dx, L.ly, L.ls, snow) + flags + newborn +
     '<ellipse cx="' + (L.px + dx) + '" cy="' + (L.py + 24 * L.ps / .22) + '" rx="' + 16 * L.ps / .22 + '" ry="3" fill="#1F2A44" opacity=".12"/>' + pikaWx(L.px + dx, L.py, L.ps, w) +
+    lifeG(w, FW, wide, sea) +
     (w.k === 'fog' ? '<rect width="' + FW + '" height="260" fill="#fff" opacity=".4"/>' : '') +
     (wet ? rainG(FW, 250, Math.round(FW / 12), 'wxr') : '') + (snow ? rainG(FW, 250, Math.round(FW / 15), 'wxs') : '');
 };
@@ -955,6 +976,7 @@ const LULL = [
 let LP = null;
 const stopLull = (fade = 0) => {
   if (!LP) return; const p = LP; LP = null; clearTimeout(p.to);
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; if ('mediaSession' in navigator) navigator.mediaSession.metadata = null; } catch (e) {}
   const end = () => { p.el.pause(); p.el.removeAttribute('src'); p.el.load(); if (p.g) p.g.disconnect(); };
   if (p.g && AC && fade > 0) { const t = AC.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + fade); setTimeout(end, fade * 1000 + 100); }
   else end();
@@ -962,6 +984,7 @@ const stopLull = (fade = 0) => {
 const playLull = (i, mins) => {
   stopLull(.4);
   if (!S.sound) { toast('Tingujt janë fikur te Për prindin'); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const L = LULL[i], el = new Audio('ninulla/' + L.f + '.mp3');
   el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
   const a = audio(); let g = null;
@@ -2589,7 +2612,7 @@ const colorHome = () => {
   const total = CCATS.reduce((a, c) => a + c[3]().length, 0);
   app.innerHTML = bar('Ngjyros') + '<main class="wrap"><p class="big" style="font-size:22px;margin:0 0 12px">' + total + ' figura për ngjyrosje</p><div class="grid">' + CCATS.map(c => {
     const ids = c[3](), first = getPage(ids[0]);
-    return '<button class="card" data-go="ngjyros-k-' + c[0] + '">' + pageSvg(first) + '<b>' + c[2] + ' ' + c[1] + '</b><span style="color:var(--soft);font-size:14px">' + ids.length + ' figura</span></button>';
+    return '<button class="card" data-go="ngjyros-k-' + c[0] + '">' + pageSvg(first) + '<b class="cct"><i>' + c[2] + '</i>' + c[1] + '</b><span style="color:var(--soft);font-size:14px">' + ids.length + ' figura</span></button>';
   }).join('') + '</div></main>';
 };
 const colorCat = (c, more) => {
@@ -3220,7 +3243,7 @@ const parent = tab => {
       '<section class="prow"><h3>Galeria e ' + esc(kidName(kid)) + '</h3><p>' + S.gallery.length + ' vizatime të ruajtura.</p><button class="pill" id="clrG">Fshi galerinë</button></section>' +
       '<section class="prow"><h3>Moti në faqen kryesore</h3><p>' + (G.wxOn ? '<b>Aktiv.</b> Pika tregon motin e vërtetë aty ku jeni: shi, borë, diell, re, ditë dhe natë.' : 'Pika mund të tregojë motin e vërtetë aty ku jeni: kur bie shi, bie shi edhe te Pika; kur bie borë, zbardhet livadhi.') + ' Për këtë përdoret vendndodhja e përafërt e pajisjes (vetëm qyteti) dhe interneti. Vendndodhja nuk ruhet dhe dërgohet vetëm te shërbimi i motit Open-Meteo.</p>' +
         (G.wxOn ? '<button class="pill" id="wxnow">Rifresko motin</button> <button class="pill" id="wxoff">Çaktivizo</button>' : '<button class="pill main" id="wxon">Aktivizo motin e vërtetë</button>') + '<p class="wxm" id="wxm" aria-live="polite">' + (G.wxOn && G.wx ? 'Tani: ' + WXT[G.wx.k][1].toLowerCase() + ', ' + G.wx.t + '° (' + (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(G.wx.at)) + ')' : '') + '</p>' +
-        '<p style="margin:10px 0 6px">Shiko si duket:</p><div class="wxpv">' + [['clear', 1, '☀️'], ['hot', 1, '😎'], ['cloudy', 1, '☁️'], ['rain', 1, '🌧️'], ['snow', 1, '❄️'], ['fog', 1, '🌫️'], ['clear', 0, '🌙']].map(([k, d, e]) => '<button class="pill" data-wxp="' + k + '-' + d + '" aria-label="' + (k === 'hot' ? 'Vapë' : d ? WXT[k][1] : 'Natë') + '">' + e + '</button>').join('') + '</div></section>' +
+        '<p style="margin:10px 0 6px">Shiko si duket:</p><div class="wxpv">' + [['spring', 1, '🌸'], ['summer', 1, '🦋'], ['autumn', 1, '🍂'], ['clear', 1, '☀️'], ['hot', 1, '😎'], ['cloudy', 1, '☁️'], ['rain', 1, '🌧️'], ['snow', 1, '❄️'], ['fog', 1, '🌫️'], ['clear', 0, '🌙']].map(([k, d, e]) => '<button class="pill" data-wxp="' + k + '-' + d + '" aria-label="' + ({hot:'Vapë', spring:'Pranverë', summer:'Verë', autumn:'Vjeshtë'}[k] || (d ? WXT[k][1] : 'Natë')) + '">' + e + '</button>').join('') + '</div></section>' +
       '<section class="prow"><h3>Mbaje fëmijën brenda aplikacionit</h3><p><b>Android:</b> hap Cilësimet e telefonit → Siguria → «Mbërthimi i aplikacionit» (në anglisht «App pinning» ose «Pin app») dhe ndize. Pastaj hap Pikën, shko te aplikacionet e fundit, prek ikonën e Pikës sipër dhe zgjidh «Mbërthe». Për ta liruar, mbaj njëkohësisht butonat Prapa dhe Përmbledhje, ose rrëshqit lart dhe mbaje gishtin. Emrat e menyve ndryshojnë pak sipas markës së telefonit.</p><p><b>iPhone dhe iPad:</b> Cilësimet → Qasshmëria → «Qasja e udhëhequr» (Guided Access). Pastaj, brenda Pikës, shtyp tri herë butonin anësor.</p></section>' +
       '<section class="prow"><h3>Privatësia</h3><p>Pika nuk ka reklama, nuk mbledh të dhëna dhe punon pa internet. Emrat e fëmijëve, koha e lojës dhe vizatimet ruhen vetëm në këtë pajisje.</p><p><a href="privatesia.html" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Lexo politikën e plotë të privatësisë</a></p></section>';
   }
@@ -3256,7 +3279,7 @@ const parent = tab => {
   on('wxon', () => { G.wxOn = true; save(); wxGo(); });
   on('wxnow', wxGo);
   on('wxoff', () => { G.wxOn = false; G.wx = null; save(); re(); });
-  W.querySelectorAll('[data-wxp]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.wxp.split('-'); WXP = k === 'hot' ? {k:'clear', day:true, t:32, live:false} : {k, day:d === '1', live:false}; go('home'); setTimeout(() => addEventListener('hashchange', () => { WXP = null; }, {once:true}), 400); });
+  W.querySelectorAll('[data-wxp]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.wxp.split('-'); WXP = k === 'hot' ? {k:'clear', day:true, t:32, live:false} : ['spring', 'summer', 'autumn'].includes(k) ? {k:'clear', day:true, live:false, season:k} : {k, day:d === '1', live:false}; go('home'); setTimeout(() => addEventListener('hashchange', () => { WXP = null; }, {once:true}), 400); });
   on('clrG', () => ask('Të fshihen të gjitha vizatimet?', 'Fshiji', () => { S.gallery = []; save(); re(); }));
 };
 
