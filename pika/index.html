@@ -894,7 +894,9 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '20.12.2026 15:27';
+const PIKA_VER = '20.12.2026 15:29';
+const pikaUpd = () => { if (!/github\.io$/.test(location.hostname)) return; fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if (j.v && j.v !== PIKA_VER) { const u = new URL(location.href); if (u.searchParams.get('v') === j.v.replace(/\D/g, '')) return; u.searchParams.set('v', j.v.replace(/\D/g, '')); location.replace(u.toString()); } }).catch(() => {}); };
+setTimeout(pikaUpd, 800); document.addEventListener('visibilitychange', () => { if (!document.hidden) pikaUpd(); });
 const home = () => {
   if (S.level === 'small') return homeSmall();
   const tiles = TILES.filter(t => !(t.big && S.level === 'small') && !S.off[t.h]), kid = kidOf(G.cur);
