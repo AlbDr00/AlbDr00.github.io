@@ -1,0 +1,33 @@
+PIKA – si ta ndërtosh skedarin për Google Play (.aab)
+======================================================
+
+Një herë të vetme (instalimi):
+1. Shkarko dhe instalo Android Studio (falas): developer.android.com/studio
+2. Hape Android Studio dhe lëre të shkarkojë çfarë kërkon (SDK). Prit sa të mbarojë.
+
+Ndërtimi:
+3. Shpaketo këtë zip në një dosje, p.sh. Dokumentet\Pika
+4. Android Studio → Open → zgjidh dosjen "pika-android" → OK.
+   Prit derisa poshtë të mos shkruajë më "Gradle sync" (herën e parë 5–10 minuta).
+   Nëse të pyet "Trust project?" → Trust.
+5. Menyja lart: Build → Generate Signed App Bundle or APK…
+   → zgjidh "Android App Bundle" → Next
+6. Herën e parë: "Create new…" (çelësi i ngarkimit)
+   - Key store path: p.sh. Dokumentet\Pika\pika-upload.jks
+   - Fjalëkalim (2 herë) – SHKRUAJE DIKU DHE MOS E HUMB
+   - Alias: pika
+   - Emri yt dhe Kosova (XK) te fushat poshtë → OK
+   Herët e tjera zgjedh të njëjtin skedar .jks dhe fjalëkalimin.
+7. Next → zgjidh "release" → Create.
+8. Kur mbaron, poshtë djathtas del "locate". Skedari është:
+   app\release\app-release.aab  ← këtë e ngarkon te Play Console.
+
+KUJDES: skedarin pika-upload.jks dhe fjalëkalimin ruaji në USB ose në Drive.
+Pa to nuk mund ta përditësosh aplikacionin më vonë.
+
+Identiteti i aplikacionit (nuk ndryshohet më pasi të ngarkohet në Play):
+   com.shqipstudio.pika
+Versioni: 1.0 (versionCode 1). Për çdo përditësim, Claude e rrit numrin.
+
+Lejet: Internet dhe vendndodhje e përafërt – vetëm për motin në faqen kryesore,
+dhe vetëm kur prindi e aktivizon te «Për prindin → Cilësimet».

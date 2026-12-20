@@ -1,0 +1,51 @@
+name: Pika Android (AAB)
+on:
+  push:
+    branches: [main]
+    paths: ['pika/**', 'pika-android/**', '.github/workflows/pika-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pika-android
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Kopjo aplikacionin në projektin Android
+        run: |
+          W=pika-android/app/src/main/assets/www
+          mkdir -p $W
+          cp pika/index.html pika/privatesia.html $W/
+          cp -r pika/icons pika/ninulla $W/
+          sed -i '/fonts.googleapis.com/d; /rel="manifest"/d' $W/index.html
+      - name: Ndërto AAB
+        run: |
+          cd pika-android
+          chmod +x gradlew
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          set -o pipefail
+          ./gradlew bundleRelease --no-daemon --stacktrace 2>&1 | tee ../build.log
+          test -f app/build/outputs/bundle/release/app-release.aab
+      - name: Ruaj rezultatin në degën pika-build
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp build.log /tmp/out/ 2>/dev/null || true
+          cp pika-android/app/build/outputs/bundle/release/app-release.aab /tmp/out/pika-unsigned.aab 2>/dev/null || true
+          echo "${{ github.sha }} ${{ job.status }}" > /tmp/out/STATUS.txt
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan pika-build
+          git rm -rf --quiet . || true
+          rm -rf pika-android pika .github
+          cp /tmp/out/* .
+          git add -A
+          git commit -m "Pika build ${{ github.sha }}"
+          git push -f origin pika-build
