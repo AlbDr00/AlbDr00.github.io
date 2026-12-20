@@ -895,7 +895,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '20.12.2026 15:44';
+const PIKA_VER = '20.12.2026 16:09';
 const pikaUpd = () => { if (!/github\.io$/.test(location.hostname)) return; fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if (j.v && j.v !== PIKA_VER) { const u = new URL(location.href); if (u.searchParams.get('v') === j.v.replace(/\D/g, '')) return; u.searchParams.set('v', j.v.replace(/\D/g, '')); location.replace(u.toString()); } }).catch(() => {}); };
 setTimeout(pikaUpd, 800); document.addEventListener('visibilitychange', () => { if (!document.hidden) pikaUpd(); });
 const home = () => {
@@ -2959,7 +2959,7 @@ const MIRE = [
   ['shoket', 'Jemi shokë të mirë', '🤝', '#7CC6F2', [
     ['🧩', 'I ndajmë lodrat me shokët.'], ['👋', 'Kur dikush është vetëm, e ftojmë të luajë me ne.'],
     ['🗣️', 'Themi «të lutem», «faleminderit» dhe «më fal».'], ['😢', 'Kur një shok është i trishtuar, e pyesim: «Si mund të të ndihmoj?»'],
-    ['🌈', 'Të gjithë jemi të ndryshëm, dhe kjo është e bukur.'], ['🚫', 'Nuk tallemi me askënd dhe nuk themi fjalë të këqija.'],
+    ['🧑‍🤝‍🧑', 'Çdo shok është i veçantë, dhe ne luajmë të gjithë bashkë.'], ['🚫', 'Nuk tallemi me askënd dhe nuk themi fjalë të këqija.'],
     ['⏳', 'Presim radhën me durim.'], ['🎉', 'Gëzohemi kur shoku ynë ia del mbanë.']]],
   ['bashke', 'Të gjithë bashkë', '🏘️', '#9B7EDE', [
     ['🧓', 'E ndihmojmë një fqinj të moshuar të mbajë çantat.'], ['🏫', 'E mbajmë të pastër shkollën dhe oborrin e saj.'],
