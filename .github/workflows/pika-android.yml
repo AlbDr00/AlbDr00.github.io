@@ -23,7 +23,7 @@ jobs:
           W=pika-android/app/src/main/assets/www
           mkdir -p $W
           cp pika/index.html pika/privatesia.html $W/
-          cp -r pika/icons pika/ninulla $W/
+          cp -r pika/icons pika/ninulla pika/qete $W/
           sed -i '/fonts.googleapis.com/d; /rel="manifest"/d' $W/index.html
       - name: Ndërto AAB
         run: |
