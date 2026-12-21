@@ -895,7 +895,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '20.12.2026 16:09';
+const PIKA_VER = '21.12.2026 09:13';
 const pikaUpd = () => { if (!/github\.io$/.test(location.hostname)) return; fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if (j.v && j.v !== PIKA_VER) { const u = new URL(location.href); if (u.searchParams.get('v') === j.v.replace(/\D/g, '')) return; u.searchParams.set('v', j.v.replace(/\D/g, '')); location.replace(u.toString()); } }).catch(() => {}); };
 setTimeout(pikaUpd, 800); document.addEventListener('visibilitychange', () => { if (!document.hidden) pikaUpd(); });
 const home = () => {
@@ -1054,6 +1054,15 @@ const LULL = [
   {t:'Valë deti', d:'Tingull gjumi', f:'vale-deti-tingull', snd:true},
   {t:'Erë e lehtë', d:'Tingull gjumi', f:'ere-e-lehte', snd:true}
 ];
+LULL.push(
+  {t:'Ninulla me piano dhe harpë', d:'Muzikë e qetë · piano dhe harpë', f:'ninulla-piano-harpe', dir:'qete', q:1},
+  {t:'Kutia muzikore', d:'Muzikë e qetë · kuti muzikore', f:'kutia-muzikore', dir:'qete', q:1},
+  {t:'Violinat e buta', d:'Muzikë e qetë · violina', f:'violinat-e-buta', dir:'qete', q:1},
+  {t:'Natë me yje', d:'Muzikë e qetë · për gjumë', f:'nate-me-yje', dir:'qete', q:1},
+  {t:'Shota e butë', d:'Muzikë e qetë · ritëm i valles Shota, ngadalë', f:'shota-e-bute', dir:'qete', q:1},
+  {t:'Fyelli në bjeshkë', d:'Muzikë e qetë · fyell', f:'fyelli-ne-bjeshke', dir:'qete', q:1}
+);
+LULL.forEach((l, i) => { if (l.q && LULL.filter((m, k) => m.q && k <= i).length <= 2) FREE.add('l' + i); });
 let LP = null;
 const stopLull = (fade = 0) => {
   if (!LP) return; const p = LP; LP = null; clearTimeout(p.to);
@@ -1066,7 +1075,7 @@ const playLull = (i, mins) => {
   stopLull(.4);
   if (!S.sound) { toast('Tingujt janë fikur te Për prindin'); return; }
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  const L = LULL[i], el = new Audio('ninulla/' + L.f + '.mp3');
+  const L = LULL[i], el = new Audio((L.dir || 'ninulla') + '/' + L.f + '.mp3');
   el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
   const a = audio(); let g = null;
   if (a) { try { const src = a.createMediaElementSource(el); g = a.createGain(); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(1, a.currentTime + 2.5); src.connect(g); g.connect(a.destination); } catch (e) { g = null; } }
@@ -1081,7 +1090,7 @@ const lullList = () => {
     const ic = l.snd ? '<svg viewBox="0 0 60 60">' + cloudG(30, 26, .3, {grey:true}) + dropG(22, 48, .07) + dropG(38, 50, .07) + '</svg>' : '<svg viewBox="0 0 60 60">' + moonG(30, 30, .34, {sleep:true}) + '</svg>';
     return '<button class="song" data-go="ninulla-' + i + '">' + ic + '<div><b>' + esc(l.t) + '</b><span>' + esc(l.d) + '</span></div>' + (ok ? '' : '<span class="lockb">' + I.lock + '</span>') + '</button>';
   };
-  app.innerHTML = bar('Ninulla') + '<main class="wrap"><div class="list">' + LULL.map((l, i) => l.snd ? '' : item(l, i)).join('') + '</div><h2 style="font-size:26px;margin:26px 0 12px">Tinguj gjumi</h2><div class="list">' + LULL.map((l, i) => l.snd ? item(l, i) : '').join('') + '</div></main>';
+  app.innerHTML = bar('Ninulla') + '<main class="wrap"><h2 style="font-size:26px;margin:4px 0 12px">Muzikë e qetë për gjumë</h2><div class="list">' + LULL.map((l, i) => l.q ? item(l, i) : '').join('') + '</div><h2 style="font-size:26px;margin:26px 0 12px">Ninulla</h2><div class="list">' + LULL.map((l, i) => l.snd || l.q ? '' : item(l, i)).join('') + '</div><h2 style="font-size:26px;margin:26px 0 12px">Tinguj gjumi</h2><div class="list">' + LULL.map((l, i) => l.snd ? item(l, i) : '').join('') + '</div></main>';
 };
 let nightUI = () => {};
 const night = i => {
@@ -1112,7 +1121,7 @@ const music = (tab = 'xylo') => {
   const xyCols = ['#FF6B6B', '#FF8F78', '#FFB347', '#FFD04D', '#8BD17C', '#7CC6F2', '#5B6CC9', '#F49AB0'];
   const animals = ['🐻', '🐱', '🐶', '🐸', '🐥', '🐰', '🐘', '🦁'];
   const notes = [72, 74, 76, 77, 79, 81, 83, 84];
-  app.innerHTML = bar('Muzikë') + '<div class="seg"><button class="pill' + (tab === 'xylo' ? ' on' : '') + '" data-go="muzike">Ksilofon</button><button class="pill rel' + (tab === 'piano' ? ' on' : '') + '" data-go="muzike-piano">Piano me kafshë' + (open('piano') ? '' : ' 🔒') + '</button></div>' +
+  app.innerHTML = bar('Muzikë') + '<div class="seg"><button class="pill' + (tab === 'xylo' ? ' on' : '') + '" data-go="muzike">Ksilofon</button><button class="pill rel' + (tab === 'piano' ? ' on' : '') + '" data-go="muzike-piano">Piano me kafshë' + (open('piano') ? '' : ' 🔒') + '</button><button class="pill" data-go="ninulla">🎻 Muzikë e qetë</button></div>' +
     (tab === 'kenge' ? '<main class="wrap">' + [['p', 'Këngë në frymë popullore', 'Melodi të reja me çifteli, fyell dhe def.'], ['k', 'Muzikë klasike për fëmijë', 'Vepra të njohura, të përshtatura për veshin e fëmijëve.']].map(([g, h, d]) => '<h3 class="mh">' + h + '</h3><p class="md">' + d + '</p><div class="plist" style="grid-template-columns:1fr;margin-bottom:18px">' + MTR.map((m, i) => m[0] !== g ? '' : '<button class="song kng' + (open('kg' + i) ? '' : ' locked') + '" data-s="' + i + '"><span class="li">' + m[4] + '</span><div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>' + (open('kg' + i) ? '<span class="lp">' + I.play + '</span>' : '<span class="lockb">' + I.lock + '</span>') + '</button>').join('') + '</div>').join('') + '</main>' :
     tab === 'xylo' ? '<div class="xylo">' + notes.map((m, i) => '<button style="background:' + xyCols[i] + ';height:' + (92 - i * 5) + '%" data-n="' + m + '" aria-label="Nota ' + (i + 1) + '"></button>').join('') + '</div>'
       : '<div class="piano">' + notes.map((m, i) => '<button data-n="' + (m - 12) + '" aria-label="Tasti ' + (i + 1) + '">' + animals[i] + '</button>').join('') + '</div>');
