@@ -350,7 +350,7 @@ button:focus-visible{outline:4px solid var(--night);outline-offset:3px}
 .pyawn{animation:pyawn 2.6s ease forwards}.pzz{opacity:0;animation:pzz 2.6s ease forwards}@keyframes pyawn{0%,72%{opacity:1}100%{opacity:0}}@keyframes pzz{0%,72%{opacity:0}100%{opacity:1}}
 .zzz text{animation:zf 3s ease-in-out infinite}.zzz text:nth-child(2){animation-delay:.5s}.zzz text:nth-child(3){animation-delay:1s}@keyframes zf{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
 .cct{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(16px,4.4vw,21px)!important;line-height:1.15;text-align:center}.cct i{font-style:normal;font-size:26px;line-height:1}
-.wxpv{display:flex;flex-wrap:wrap;gap:8px}.wxpv .pill{font-size:22px;padding:6px 14px;width:auto!important;flex:0 0 auto;min-width:0}.wxm{min-height:20px;font-weight:700;color:#2E7D4F;margin:6px 0 0}
+.wxsel{width:100%;max-width:420px;font:inherit;font-size:17px;font-weight:700;padding:10px 12px;border-radius:14px;border:2px solid #CFE0EC;background:#fff;color:#1F2A44}.wxpv{display:flex;flex-wrap:wrap;gap:8px}.wxpv .pill{font-size:22px;padding:6px 14px;width:auto!important;flex:0 0 auto;min-width:0}.wxm{min-height:20px;font-weight:700;color:#2E7D4F;margin:6px 0 0}
 .wxr path{stroke:#DCE8F3;stroke-width:2;stroke-linecap:round;animation:wxr .8s linear infinite}
 .wxs circle{fill:#fff;opacity:.95;animation:wxs 4s linear infinite}
 @keyframes wxr{from{transform:translateY(-30px)}to{transform:translateY(40px)}}
@@ -701,16 +701,16 @@ const curWx = () => {
   return {k:'clear', day:clockDay(), live:false, bed:isBed()};
 };
 let wxBusy = false;
+const WXC = [["Kosovë",[["Prishtinë",42.66,21.17],["Ferizaj",42.37,21.16],["Prizren",42.21,20.74],["Pejë",42.66,20.29],["Gjakovë",42.38,20.43],["Mitrovicë",42.89,20.87],["Gjilan",42.46,21.47],["Podujevë",42.91,21.19],["Vushtrri",42.82,20.97],["Kaçanik",42.23,21.26],["Shtime",42.43,21.04],["Lipjan",42.52,21.12],["Fushë Kosovë",42.64,21.1],["Suharekë",42.36,20.83],["Rahovec",42.4,20.65],["Malishevë",42.48,20.75],["Drenas",42.62,20.89],["Skenderaj",42.75,20.79],["Deçan",42.54,20.29],["Istog",42.78,20.49],["Klinë",42.62,20.58],["Dragash",42.06,20.65],["Viti",42.32,21.36],["Kamenicë",42.58,21.58]]],["Shqipëri",[["Tiranë",41.33,19.82],["Durrës",41.32,19.45],["Shkodër",42.07,19.51],["Vlorë",40.47,19.49],["Elbasan",41.11,20.08],["Korçë",40.62,20.78],["Fier",40.72,19.56],["Berat",40.7,19.95],["Gjirokastër",40.08,20.14],["Kukës",42.08,20.42],["Lezhë",41.78,19.64],["Sarandë",39.88,20.0],["Pogradec",40.9,20.65],["Kavajë",41.19,19.56]]],["Maqedoni e Veriut",[["Shkup",42.0,21.43],["Tetovë",42.01,20.97],["Gostivar",41.8,20.91],["Kumanovë",42.13,21.71],["Strugë",41.18,20.68],["Dibër",41.52,20.52],["Ohër",41.12,20.8]]],["Mal i Zi",[["Ulqin",41.93,19.21],["Tuz",42.37,19.33],["Podgoricë",42.44,19.26],["Plavë",42.6,19.94]]],["Luginë e Preshevës",[["Preshevë",42.31,21.65],["Bujanoc",42.46,21.77]]],["Gjermani",[["Berlin",52.52,13.4],["Mynih",48.14,11.58],["Hamburg",53.55,9.99],["Frankfurt",50.11,8.68],["Shtutgart",48.78,9.18],["Këln",50.94,6.96],["Dyseldorf",51.23,6.78],["Dortmund",51.51,7.47],["Nuremberg",49.45,11.08],["Augsburg",48.37,10.9]]],["Zvicër",[["Cyrih",47.37,8.54],["Bazel",47.56,7.59],["Bernë",46.95,7.45],["Gjenevë",46.2,6.14],["Lozanë",46.52,6.63],["Lucernë",47.05,8.31],["St. Gallen",47.42,9.37],["Winterthur",47.5,8.72]]],["Austri",[["Vjenë",48.21,16.37],["Linc",48.31,14.29],["Graz",47.07,15.44],["Salzburg",47.81,13.04]]],["Itali",[["Romë",41.9,12.5],["Milano",45.46,9.19],["Torino",45.07,7.69],["Firence",43.77,11.26],["Bari",41.12,16.87]]],["Evropë tjetër",[["Londër",51.51,-0.13],["Birmingham",52.49,-1.89],["Mançester",53.48,-2.24],["Dublin",53.35,-6.26],["Paris",48.86,2.35],["Lion",45.76,4.84],["Bruksel",50.85,4.35],["Amsterdam",52.37,4.9],["Stokholm",59.33,18.07],["Göteborg",57.71,11.97],["Malmö",55.6,13.0],["Oslo",59.91,10.75],["Kopenhagë",55.68,12.57],["Helsinki",60.17,24.94],["Athinë",37.98,23.73],["Selanik",40.64,22.94],["Zagreb",45.81,15.98],["Lubjanë",46.06,14.51],["Stamboll",41.01,28.98]]],["Amerikë dhe Australi",[["Nju Jork",40.71,-74.01],["Detroit",42.33,-83.05],["Çikago",41.88,-87.63],["Boston",42.36,-71.06],["Toronto",43.65,-79.38],["Montreal",45.5,-73.57],["Melburn",-37.81,144.96],["Sidnej",-33.87,151.21]]]];
+const wxCity = n => { for (const [, l] of WXC) for (const c of l) if (c[0] === n) return c; return null; };
 const fetchWx = (force, done) => {
-  if (!G.wxOn || wxBusy || !navigator.geolocation) return done && done(false);
-  if (!force && G.wx && Date.now() - G.wx.at < 30 * 60e3) return done && done(true);
+  const c = G.wxOn && wxCity(G.wxCity);
+  if (!c || wxBusy) return done && done(false);
+  if (!force && G.wx && G.wx.c === c[0] && Date.now() - G.wx.at < 30 * 60e3) return done && done(true);
   wxBusy = true;
-  navigator.geolocation.getCurrentPosition(pos => {
-    const la = pos.coords.latitude.toFixed(1), lo = pos.coords.longitude.toFixed(1);
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=temperature_2m,weather_code,is_day&timezone=auto')
-      .then(r => r.json()).then(d => { const c = d.current; G.wx = {k:WMO(c.weather_code), day:!!c.is_day, t:Math.round(c.temperature_2m), at:Date.now()}; save(); wxBusy = false; refreshHero(); done && done(true); })
-      .catch(() => { wxBusy = false; done && done(false); });
-  }, () => { wxBusy = false; done && done(false); }, {enableHighAccuracy:false, timeout:12000, maximumAge:3600e3});
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c[1] + '&longitude=' + c[2] + '&current=temperature_2m,weather_code,is_day&timezone=auto')
+    .then(r => r.json()).then(d => { const k = d.current; G.wx = {k:WMO(k.weather_code), day:!!k.is_day, t:Math.round(k.temperature_2m), at:Date.now(), c:c[0]}; save(); wxBusy = false; refreshHero(); done && done(true); })
+    .catch(() => { wxBusy = false; done && done(false); });
 };
 const SKY = {clear:['#CFE7F7', '#EEF7FC'], cloudy:['#AFC3D3', '#E3EBF1'], fog:['#C4CED8', '#EEF2F5'], rain:['#8A9EB1', '#C9D5DF'], storm:['#6F8093', '#B5C1CC'], snow:['#BFD0E0', '#F0F4F8']};
 const NSKY = {clear:['#13214A', '#33467F'], cloudy:['#26324F', '#46546E'], fog:['#2C3650', '#525E75'], rain:['#222C44', '#41506A'], storm:['#1A2238', '#3A4660'], snow:['#2B3A5E', '#5C6C8E']};
@@ -895,7 +895,7 @@ const heroInner = () => {
 };
 const refreshHero = () => { const h = document.querySelector('header.hero:not(.mini)'); if (!h) return; const w = curWx(); h.classList.toggle('night', !w.day); h.style.background = heroBg(w); h.innerHTML = heroInner(); };
 addEventListener('resize', () => { clearTimeout(refreshHero.t); refreshHero.t = setTimeout(refreshHero, 200); });
-const PIKA_VER = '21.12.2026 09:13';
+const PIKA_VER = '22.12.2026 10:11';
 const pikaUpd = () => { if (!/github\.io$/.test(location.hostname)) return; fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if (j.v && j.v !== PIKA_VER) { const u = new URL(location.href); if (u.searchParams.get('v') === j.v.replace(/\D/g, '')) return; u.searchParams.set('v', j.v.replace(/\D/g, '')); location.replace(u.toString()); } }).catch(() => {}); };
 setTimeout(pikaUpd, 800); document.addEventListener('visibilitychange', () => { if (!document.hidden) pikaUpd(); });
 const home = () => {
@@ -3333,8 +3333,9 @@ const parent = tab => {
       (FULL ? '<section class="prow"><h3>Versioni i plotë</h3><p>Të gjitha pjesët janë të hapura për të gjithë fëmijët.</p></section><section class="prow"><h3>Të dhënat</h3><p>Të dhënat e fëmijëve ruhen vetëm në këtë pajisje dhe nuk dërgohen askund. Aplikacioni nuk ka reklama. Interneti përdoret vetëm për motin, nëse e aktivizoni më poshtë.</p></section>' : '<section class="prow"><h3>Versioni i plotë</h3>' + (S.unlocked ? '<p>I zhbllokuar për të gjithë fëmijët në këtë pajisje.</p><button class="pill" id="lockA">Mbylle përsëri (për provë)</button>' : '<p>Një pagesë e vetme hap gjithçka për të gjithë fëmijët, pa abonim. Në këtë version prove zhbllokohet falas.</p><button class="pill main" id="unl">Zhblloko (provë)</button>') + '</section>' +
       '<section class="prow"><h3>Llogaria</h3><p>Kyçja me e-mail, që blerja dhe përparimi të kalojnë edhe në telefona e tableta të tjerë, vjen me versionin në Google Play. Tani gjithçka ruhet në këtë pajisje.</p></section>') +
       '<section class="prow"><h3>Galeria e ' + esc(kidName(kid)) + '</h3><p>' + S.gallery.length + ' vizatime të ruajtura.</p><button class="pill" id="clrG">Fshi galerinë</button></section>' +
-      '<section class="prow"><h3>Moti në faqen kryesore</h3><p>' + (G.wxOn ? '<b>Aktiv.</b> Pika tregon motin e vërtetë aty ku jeni: shi, borë, diell, re, ditë dhe natë.' : 'Pika mund të tregojë motin e vërtetë aty ku jeni: kur bie shi, bie shi edhe te Pika; kur bie borë, zbardhet livadhi.') + ' Për këtë përdoret vendndodhja e përafërt e pajisjes (vetëm qyteti) dhe interneti. Vendndodhja nuk ruhet dhe dërgohet vetëm te shërbimi i motit Open-Meteo.</p>' +
-        (G.wxOn ? '<button class="pill" id="wxnow">Rifresko motin</button> <button class="pill" id="wxoff">Çaktivizo</button>' : '<button class="pill main" id="wxon">Aktivizo motin e vërtetë</button>') + '<p class="wxm" id="wxm" aria-live="polite">' + (G.wxOn && G.wx ? 'Tani: ' + WXT[G.wx.k][1].toLowerCase() + ', ' + G.wx.t + '° (' + (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(G.wx.at)) + ')' : '') + '</p>' +
+      '<section class="prow"><h3>Moti në faqen kryesore</h3><p>' + (G.wxOn && wxCity(G.wxCity) ? '<b>Aktiv: ' + esc(G.wxCity) + '.</b> Pika tregon motin e vërtetë të këtij qyteti: shi, borë, diell, re, ditë dhe natë.' : 'Zgjidhni qytetin ku jetoni dhe Pika tregon motin e vërtetë: kur bie shi, bie shi edhe te Pika; kur bie borë, zbardhet livadhi.') + ' Aplikacioni nuk përdor vendndodhjen e pajisjes. Merret vetëm moti i qytetit që zgjidhni, nga shërbimi Open-Meteo.</p>' +
+        '<select id="wxcity" class="wxsel" aria-label="Qyteti për motin"><option value="">— Zgjidhni qytetin —</option>' + WXC.map(([g, l]) => '<optgroup label="' + esc(g) + '">' + l.map(c => '<option' + (G.wxOn && G.wxCity === c[0] ? ' selected' : '') + '>' + esc(c[0]) + '</option>').join('') + '</optgroup>').join('') + '</select>' +
+        (G.wxOn && wxCity(G.wxCity) ? '<div style="margin-top:8px"><button class="pill" id="wxnow">Rifresko motin</button> <button class="pill" id="wxoff">Çaktivizo</button></div>' : '') + '<p class="wxm" id="wxm" aria-live="polite">' + (G.wxOn && G.wx && wxCity(G.wxCity) ? 'Tani: ' + WXT[G.wx.k][1].toLowerCase() + ', ' + G.wx.t + '° (' + (d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))(new Date(G.wx.at)) + ')' : '') + '</p>' +
         '<p style="margin:10px 0 6px">Shiko si duket:</p><div class="wxpv">' + [['fest', 1, '🎉'], ['newyear', 0, '🎆'], ['spring', 1, '🌸'], ['summer', 1, '🦋'], ['autumn', 1, '🍂'], ['clear', 1, '☀️'], ['hot', 1, '😎'], ['cloudy', 1, '☁️'], ['rain', 1, '🌧️'], ['snow', 1, '❄️'], ['fog', 1, '🌫️'], ['clear', 0, '🌙']].map(([k, d, e]) => '<button class="pill" data-wxp="' + k + '-' + d + '" aria-label="' + ({hot:'Vapë', spring:'Pranverë', summer:'Verë', autumn:'Vjeshtë', fest:'Festë', newyear:'Viti i Ri'}[k] || (d ? WXT[k][1] : 'Natë')) + '">' + e + '</button>').join('') + '</div></section>' +
       '<section class="prow"><h3>Mbaje fëmijën brenda aplikacionit</h3><p><b>Android:</b> hap Cilësimet e telefonit → Siguria → «Mbërthimi i aplikacionit» (në anglisht «App pinning» ose «Pin app») dhe ndize. Pastaj hap Pikën, shko te aplikacionet e fundit, prek ikonën e Pikës sipër dhe zgjidh «Mbërthe». Për ta liruar, mbaj njëkohësisht butonat Prapa dhe Përmbledhje, ose rrëshqit lart dhe mbaje gishtin. Emrat e menyve ndryshojnë pak sipas markës së telefonit.</p><p><b>iPhone dhe iPad:</b> Cilësimet → Qasshmëria → «Qasja e udhëhequr» (Guided Access). Pastaj, brenda Pikës, shtyp tri herë butonin anësor.</p></section>' +
       '<section class="prow"><h3>Privatësia</h3><p>Pika nuk ka reklama, nuk mbledh të dhëna dhe punon pa internet. Emrat e fëmijëve, koha e lojës dhe vizatimet ruhen vetëm në këtë pajisje.</p><p><a href="privatesia.html" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Lexo politikën e plotë të privatësisë</a></p></section>';
@@ -3368,8 +3369,8 @@ const parent = tab => {
   on('rmp', () => ask('Të hiqet PIN-i? Paneli do të hapet përsëri me pyetje matematike.', 'Hiqe', () => { G.pin = ''; save(); re(); }));
   on('unl', () => { S.unlocked = true; save(); happy(); re(); });
   on('lockA', () => { S.unlocked = false; save(); re(); });
-  const wxGo = () => { const m = W.querySelector('#wxm'); if (m) m.textContent = 'Po kërkoj motin…'; fetchWx(true, ok => { if (ok && G.wx) re(); else { const m2 = W.querySelector('#wxm'); if (m2) m2.textContent = 'Moti nuk u gjet. Lejoni vendndodhjen dhe sigurohuni që ka internet.'; } }); };
-  on('wxon', () => { G.wxOn = true; save(); wxGo(); });
+  const wxGo = () => { const m = W.querySelector('#wxm'); if (m) m.textContent = 'Po kërkoj motin…'; fetchWx(true, ok => { if (ok && G.wx) re(); else { const m2 = W.querySelector('#wxm'); if (m2) m2.textContent = 'Moti nuk u gjet. Sigurohuni që ka internet dhe provoni përsëri.'; } }); };
+  { const sel = W.querySelector('#wxcity'); if (sel) sel.onchange = () => { if (!sel.value) { G.wxOn = false; G.wx = null; save(); return re(); } G.wxOn = true; G.wxCity = sel.value; G.wx = null; save(); wxGo(); }; }
   on('wxnow', wxGo);
   on('wxoff', () => { G.wxOn = false; G.wx = null; save(); re(); });
   W.querySelectorAll('[data-wxp]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.wxp.split('-'); WXP = k === 'fest' ? {k:'clear', day:true, live:false, fest:FEST.length - 1} : k === 'newyear' ? {k:'clear', day:false, bed:false, live:false, fest:0} : k === 'hot' ? {k:'clear', day:true, t:32, live:false} : ['spring', 'summer', 'autumn'].includes(k) ? {k:'clear', day:true, live:false, season:k} : {k, day:d === '1', live:false}; go('home'); setTimeout(() => addEventListener('hashchange', () => { WXP = null; }, {once:true}), 400); });
@@ -3598,6 +3599,7 @@ const routeIn = () => {
   if (p[0] === 'albumi') return album();
   if (p[0] === 'fjale') { if (p[1] === 'loja') return fjaleGame(); if (p[1] === 'kujtesa') return fjaleMemory(); if (p[1] && p[2] !== undefined) return fjaleOne(p[1], +p[2]); if (p[1]) return fjaleCat(p[1]); return fjaleHome(); }
   if (p[0] === 'prindi') return parent(p[1]);
+  if (G.wxOn && !wxCity(G.wxCity)) { G.wxOn = false; G.wx = null; save(); }
   home(); fetchWx(false);
 };
 

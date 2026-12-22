@@ -1,8 +1,6 @@
 package com.shqipstudio.pika;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -11,7 +9,6 @@ import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
-import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -23,9 +20,6 @@ import android.widget.FrameLayout;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -42,15 +36,6 @@ public class MainActivity extends ComponentActivity {
     private static final String START = "https://" + HOST + "/assets/www/index.html";
 
     private WebView web;
-
-    // Leja e vendndodhjes së përafërt (vetëm për motin, kur prindi e aktivizon).
-    private String geoOrigin;
-    private GeolocationPermissions.Callback geoCallback;
-    private final ActivityResultLauncher<String> locPermission =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (geoCallback != null) geoCallback.invoke(geoOrigin, granted, false);
-                geoCallback = null;
-            });
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override
@@ -85,22 +70,9 @@ public class MainActivity extends ComponentActivity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         s.setSupportZoom(false);
-        s.setGeolocationEnabled(true);
+        s.setGeolocationEnabled(false);
 
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                if (!origin.contains(HOST)) { callback.invoke(origin, false, false); return; }
-                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    callback.invoke(origin, true, false);
-                } else {
-                    geoOrigin = origin;
-                    geoCallback = callback;
-                    locPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
-                }
-            }
-        });
+        web.setWebChromeClient(new WebChromeClient());
 
         web.setWebViewClient(new WebViewClient() {
             @Override
